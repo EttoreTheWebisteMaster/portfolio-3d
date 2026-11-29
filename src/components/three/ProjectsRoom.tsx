@@ -106,7 +106,9 @@ export default function ProjectsRoom({
     const show = ease(seg(progress.current, BEAT.reveal));
     const cinema = cinemaLight(progress.current);
     // The crowd is always in the room (waiting off-screen); only the floor surfaces.
-    if (group.current) group.current.visible = progress.current > 0 || warm.on;
+    if (group.current)
+      group.current.visible =
+        warm.state >= 0 ? warm.state >= 1 : progress.current > 0;
     if (floor.current) {
       const f = ease(seg(progress.current, BEAT.floor));
       floor.current.opacity = f;
@@ -118,7 +120,11 @@ export default function ProjectsRoom({
     if (fill.current) fill.current.intensity = 0.2 * cinema * (1 - 0.7 * day);
     // Once the camera has settled in the cream room the cinema is far behind it: it stops being drawn (nothing of it is in frame by then). Its lights stay (a changing light count would recompile everything).
     if (set.current)
-      set.current.visible = crowdFade() > 0 || cinemaFade() > 0.001 || warm.on;
+      set.current.visible =
+        // The warm-up shows the cinema only in Projects' own state: on About and Contact it is gone, lights and all.
+        warm.state >= 0
+          ? warm.state === 1
+          : crowdFade() > 0 || cinemaFade() > 0.001;
     // The warm accent: a low house light grazing the crowd's crowns against the cold screen.
     if (top.current) top.current.intensity = 0.3 * show * (1 - day);
   });

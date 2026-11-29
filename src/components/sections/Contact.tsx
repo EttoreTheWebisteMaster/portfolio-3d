@@ -4,7 +4,7 @@ import ContactStage from "@/components/sections/ContactStage";
 /** The end credits: label over value, in the billing-block language of the hero. */
 const credits = [
   ["Design & development", "Ettore Serra"],
-  ["Cast", "ROB-092 and the falling crew"],
+  ["Cast", "ROB-092 and Claude"],
   ["Shot in", "Turin, Italy · 2026"],
   ["Built with", "Next.js · Three.js · GSAP"],
 ] as const;

@@ -3,19 +3,20 @@
 import { caseState } from "@/lib/caseMotion";
 import { gsap, type SplitText, useGSAP } from "@/lib/gsap";
 import { addEntrance, RISE } from "@/lib/fx";
-import { CUT_EVENT, heading, INTRO, journey, seg } from "@/lib/journey";
+import { CUT_EVENT, INTRO, journey, seg } from "@/lib/journey";
+import { CONTACT_AT } from "@/components/three/contactShot";
 import { COPY_GONE } from "@/components/three/walkPose";
 import { onEnter } from "@/lib/loading";
 import { pointer } from "@/lib/pointer";
 
 /** How much of the journey (in pages) a page takes to arrive and to leave. */
 const SPAN = 0.25;
-/** About and Contact: how much of the journey before the page their copy starts to arrive. */
-const ARRIVE = [0.367, 0.4] as const;
+/** About: how much of the journey before the page its copy starts to arrive. */
+const ABOUT_ARRIVE = 0.367;
+/** Contact's copy pops in from the black of the cut, and has landed by here. */
+const CONTACT_COPY = [CONTACT_AT - 0.03, 2.75] as const;
 /** How far into About's arrival (in entrance seconds) the copy waits after the caption: the caption (`data-early`) lands at TC 00:00:49:00 with only him on the set, and the rest follows. */
 const CAPTION_LEAD = 0.5;
-/** Contact's copy, scrolled back up: how much of the journey it takes to clear. */
-const LEAVE_BACK = 0.04;
 /** Home's copy decodes over the back half of the opening shot. */
 const INTRO_SECONDS = 2;
 /** A page opened by its URL arrives slower, and later, so the eye finds the scene first. */
@@ -202,8 +203,13 @@ export default function PageMotion() {
               : null,
         }));
 
+      // Which side the journey entered About → Contact from. Held in between, so a reversal there never makes About's copy jump.
+      let fromContact = false;
+
       const tick = () => {
         const pos = journey.current;
+        if (pos <= 2) fromContact = false;
+        else if (pos >= CONTACT_AT) fromContact = true;
         const y = window.scrollY;
         const time = gsap.ticker.time;
         const k = 1 - Math.exp((-gsap.ticker.deltaRatio() / 60) * 2.5);
@@ -263,13 +269,15 @@ export default function PageMotion() {
           }
           // About's copy clears fast: the lens is already pushing in on his eye.
           const out = i === 2 ? COPY_GONE - i : SPAN;
-          // About and Contact start their copy early, so it is already rising while the light comes up.
-          const arrive = i >= 2 ? ARRIVE[i - 2] : SPAN;
+          // About starts its copy early, so it is already rising while the light comes up.
+          const arrive = i === 2 ? ABOUT_ARRIVE : SPAN;
           let time =
             pos < i ? seg(pos, [i - arrive, i]) : 1 + seg(pos, [i, i + out]);
-          // Scrolling back up from Contact, its copy is gone the moment the scroll starts.
-          if (i === 3 && heading.dir < 0 && pos < i)
-            time = Math.min(time, seg(pos, [i - LEAVE_BACK, i]));
+          // Contact's copy lives between the cut and its page: backwards it is gone exactly as the black arrives.
+          if (i === 3 && pos < i) time = seg(pos, CONTACT_COPY);
+          // Back from Contact, About's copy pops in from the black of the cut.
+          if (i === 2 && fromContact && pos > i)
+            time = 1 + seg(pos, [COPY_GONE, CONTACT_AT]);
           rig.tl.time(time);
         });
       };

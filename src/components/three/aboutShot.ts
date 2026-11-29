@@ -4,7 +4,6 @@ import { diveBlur, diveState } from "@/lib/caseMotion";
 import { ease, journey, seg } from "@/lib/journey";
 import { pointer } from "@/lib/pointer";
 
-import { blackout } from "./contactShot";
 import { FLOOR_Y } from "./HeroLight";
 import {
   eye,
@@ -13,6 +12,7 @@ import {
   SHOT,
   walk,
   ZOOM,
+  dimming,
   closeUp,
   newPose,
   walkPose,
@@ -170,8 +170,7 @@ export function walkCamera(
 export function exposure(base: number) {
   const w = walk();
   const bloom = Math.sin(Math.PI * seg(w, SHOT.daylight) ** 0.8) * 0.25;
-  const dim = ease(seg(journey.current, ZOOM));
-  return (base + bloom) * (1 - dim) * (1 - 0.3 * closeUp()) * (1 - blackout());
+  return (base + bloom) * (1 - dimming()) * (1 - 0.3 * closeUp());
 }
 
 let measured = "";

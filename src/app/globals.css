@@ -61,8 +61,6 @@
   --color-app-system: #007aff;
   --color-app-bg: #fdfcff;
   --color-app-ink: #1a1a33;
-  --color-app-gold: #c9a200;
-  --color-app-ring: #cc2200;
   --font-system-mono: ui-monospace, "SF Mono", Menlo, monospace;
   --font-system:
     -apple-system, "SF Pro Display", "Helvetica Neue", system-ui, sans-serif;
@@ -582,13 +580,8 @@
   min-height: 44px;
   color: var(--color-yellow);
   text-decoration: none;
-  /* Hover and focus: the label rolls out upward and its twin rolls in, as on the buttons; the arrow leans the way the page lies. Press: the arrow goes the whole way. */
-  &:is(:hover, :focus-visible) .btn-label > span:first-child {
-    transform: translateY(-110%);
-  }
-  &:is(:hover, :focus-visible) .btn-label > span:last-child {
-    transform: none;
-  }
+  /* Hover and focus: the label rolls as on the buttons; the arrow leans the way the page lies. Press: the arrow goes the whole way. */
+  @apply roll-host;
   /* The arrow is the buttons' own hand-off (one leaves, one enters), turned to point where the page lies. Press: it leans on the way. */
   & .btn-arrow {
     transition:
@@ -1390,6 +1383,15 @@ html[data-scrub] .timecode .track::after {
     }
   }
 }
+/* Rolls a button label from hover or focus on an ancestor that is not its direct parent. */
+@utility roll-host {
+  &:is(:hover, :focus-visible) .btn-label > span:first-child {
+    transform: translateY(-110%);
+  }
+  &:is(:hover, :focus-visible) .btn-label > span:last-child {
+    transform: none;
+  }
+}
 @utility btn-label {
   display: inline-grid;
   overflow: hidden;
@@ -1651,6 +1653,8 @@ html[data-scrub] .timecode .track::after {
   & > .episode-text {
     grid-column: 1 / -1;
   }
+  /* The title rolls like a button's label, from anywhere on the box. */
+  @apply roll-host;
 }
 @utility episode-no {
   @apply type-label-s;
@@ -1659,6 +1663,8 @@ html[data-scrub] .timecode .track::after {
 }
 @utility episode-title {
   @apply type-label-l uppercase;
+  display: flex;
+  align-items: center;
   color: var(--text-primary);
 }
 @utility episode-text {
@@ -3554,6 +3560,12 @@ html[data-scrub] .timecode .track::after {
       "a a a a a a a a c c c c"
       "d d d d d d e e e e e e";
   }
+  /* Three: the brand colour large, the surface and the type stacked beside it. */
+  &[data-count="3"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas: "a a b" "a a c";
+  }
+  &[data-count="3"],
   &[data-count="5"],
   &[data-count="6"] {
     & > :nth-child(1) {
@@ -3623,13 +3635,6 @@ html[data-scrub] .timecode .track::after {
   }
   &[data-tone="brand"] {
     background: var(--color-app-brand);
-  }
-  &[data-tone="gold"] {
-    background: var(--color-app-gold);
-  }
-  &[data-tone="ring"] {
-    background: var(--color-app-ring);
-    color: var(--color-app-white);
   }
   &[data-tone="bg"] {
     background: var(--color-app-bg);

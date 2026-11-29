@@ -1,4 +1,4 @@
-import { type gsap, SplitText } from "@/lib/gsap";
+import { gsap, SplitText } from "@/lib/gsap";
 
 const CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
@@ -115,6 +115,8 @@ export function addEntrance(
   if (kind === "title")
     split.lines.forEach((line, n) => {
       const text = line.textContent ?? "";
+      // The decode starts from no text: the line keeps its row, so nothing below it moves.
+      gsap.set(line, { minHeight: "1lh", whiteSpace: "nowrap" });
       enter.fromTo(
         line,
         { scrambleText: { text: "", chars: CHARS } },
@@ -122,6 +124,10 @@ export function addEntrance(
           scrambleText: { text, chars: CHARS, speed: 0.7, revealDelay: 0.25 },
           duration: 0.9,
           ease: "none",
+          // Held on one line only while decoding, so a later resize or rotation can still wrap it.
+          onUpdate() {
+            gsap.set(line, { whiteSpace: this.progress() < 1 ? "nowrap" : "" });
+          },
         },
         at + n * 0.1
       );

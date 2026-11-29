@@ -6,6 +6,7 @@ import { view } from "@/lib/projects";
 
 import { FLOOR_Y } from "./HeroLight";
 import { setBrows } from "./robotLook";
+import { warm } from "./Warmup";
 
 /** Seats sit in this patch of floor; the camera sees about this much sideways per unit of depth. */
 const VIEW_SLOPE = 0.75;
@@ -231,8 +232,9 @@ export function advance(
 
     // Still waiting beyond the frame: nothing to draw or animate until its turn comes.
     if (t <= 0) {
-      w.robot.visible = false;
-      w.shadow.visible = false;
+      // (The loader's warm-up draws the whole crowd once, so every shader is built before the first one walks in.)
+      w.robot.visible = warm.on;
+      w.shadow.visible = warm.on;
       w.speed = 0;
       w.at.copy(here);
       return;

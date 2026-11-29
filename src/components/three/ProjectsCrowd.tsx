@@ -304,7 +304,6 @@ function Crowd({
       };
     }, [gltf]);
 
-  const root = useRef<THREE.Scene>(null);
   const seats = useMemo(() => walkers.map(w => w.to), [walkers]);
 
   // On desktop a second canvas draws the robots over the programme: their bodies (not the pools and shadows on the floor) move to its layer while it does.
@@ -322,14 +321,12 @@ function Crowd({
     );
     front.scene = scene;
     front.camera = camera;
-    front.root = root.current;
     front.carry = on => bodies.forEach(m => m.layers.set(on ? FRONT_LAYER : 0));
     return () => {
       front.carry(false);
       front.carry = () => {};
       front.scene = null;
       front.camera = null;
-      front.root = null;
     };
   }, [walkers, stroller, skins, scene, camera]);
 
@@ -470,7 +467,7 @@ function Crowd({
   });
 
   return (
-    <scene ref={root}>
+    <group>
       {walkers.map(w => (
         <group key={w.robot.uuid}>
           <primitive object={w.robot} />
@@ -479,6 +476,6 @@ function Crowd({
         </group>
       ))}
       {stroller && <primitive object={stroller.robot} />}
-    </scene>
+    </group>
   );
 }

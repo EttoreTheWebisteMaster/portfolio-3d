@@ -33,17 +33,43 @@ const lights = (scene: THREE.Scene) =>
     if (o instanceof THREE.Light) o.layers.enable(FRONT_LAYER);
   });
 
+type Rig = {
+  pass: RenderPass;
+  composer: EffectComposer;
+  vignette: VignetteEffect;
+  env: THREE.WebGLRenderTarget;
+};
+
+/** One frame of the crowd: the main camera's view of the main scene, graded like the main canvas, with this canvas's own reflections lent for the draw. */
+function draw(
+  rig: Rig,
+  scene: THREE.Scene,
+  main: THREE.PerspectiveCamera,
+  dt: number,
+  size: { width: number; height: number }
+) {
+  main.matrixWorld.decompose(camera.position, camera.quaternion, camera.scale);
+  camera.fov = main.fov;
+  camera.near = main.near;
+  camera.far = main.far;
+  camera.aspect = size.width / size.height;
+  camera.updateProjectionMatrix();
+  rig.pass.mainScene = scene;
+  rig.vignette.offset = front.vignette.offset;
+  rig.vignette.darkness = front.vignette.darkness;
+  // The reflections the main canvas baked belong to its own context: this one lends its own for the draw.
+  const was = scene.environment;
+  scene.environment = rig.env.texture;
+  rig.composer.render(dt);
+  scene.environment = was;
+}
+
 /** Draws the crowd of the main scene (and only it) with the main camera, graded like the main canvas, over the programme. */
 function Draw({
   shown,
 }: Readonly<{ shown: RefObject<HTMLDivElement | null> }>) {
-  const { gl, size } = useThree();
-  const fx = useRef<{
-    pass: RenderPass;
-    composer: EffectComposer;
-    vignette: VignetteEffect;
-    env: THREE.WebGLRenderTarget;
-  } | null>(null);
+  const { gl, size, get } = useThree();
+  const fx = useRef<Rig | null>(null);
   const on = useRef(false);
   const lost = useRef(false);
   /** Bumped when a lost context comes back: its reflections and render targets are gone, so both are built again. */
@@ -52,15 +78,20 @@ function Draw({
   // The grade and the reflections are built here, never while the crowd is on screen; the scene is swapped in per frame. They live and die together, so a remount or a restore never reuses a disposed one.
   useEffect(() => {
     const env = studioMap(gl);
-    // The warm-up calls this with the room's lights in: this canvas's programs are built then, off the main thread, so showing the crowd never stalls.
+    // The warm-up calls this with the room's lights in: one real frame of the crowd is drawn through the same passes the live ones use, so showing the crowd never builds a shader.
     front.compile = () => {
-      const { scene, root } = front;
-      if (!scene || !root) return;
+      const { scene } = front;
+      const main = front.camera;
+      const rig = fx.current;
+      if (!scene || !rig || !(main instanceof THREE.PerspectiveCamera)) return;
       lights(scene);
-      const was = scene.environment;
-      scene.environment = env.texture;
-      gl.compileAsync(scene, camera, root).catch(() => {});
-      scene.environment = was;
+      front.carry(true);
+      try {
+        draw(rig, scene, main, 0, get().size);
+      } finally {
+        // Back to whoever had the crowd: on a direct load of Projects this canvas is already live.
+        front.carry(on.current);
+      }
     };
     const pass = new RenderPass(new THREE.Scene(), camera);
     const composer = new EffectComposer(gl, {
@@ -132,24 +163,7 @@ function Draw({
     const rig = fx.current;
     if (!want || !rig || !scene || !(main instanceof THREE.PerspectiveCamera))
       return;
-    main.matrixWorld.decompose(
-      camera.position,
-      camera.quaternion,
-      camera.scale
-    );
-    camera.fov = main.fov;
-    camera.near = main.near;
-    camera.far = main.far;
-    camera.aspect = size.width / size.height;
-    camera.updateProjectionMatrix();
-    rig.pass.mainScene = scene;
-    rig.vignette.offset = front.vignette.offset;
-    rig.vignette.darkness = front.vignette.darkness;
-    // The reflections the main canvas baked belong to its own context: this one lends its own for the draw.
-    const was = scene.environment;
-    scene.environment = rig.env.texture;
-    rig.composer.render(dt);
-    scene.environment = was;
+    draw(rig, scene, main, dt, size);
   }, 1);
   return null;
 }

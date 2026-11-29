@@ -7,8 +7,6 @@ export const FRONT_LAYER = 1;
 export const front = {
   scene: null as THREE.Scene | null,
   camera: null as THREE.Camera | null,
-  /** The crowd's bodies and the floor pools, as one branch: all the front canvas needs compiled. */
-  root: null as THREE.Scene | null,
   /** Builds the front canvas's shaders for the crowd. Called while the loader's warm-up has the room's lights in, since a light count is part of every lit program. */
   compile: () => {},
   /** Moves the crowd between the main canvas (`false`) and the front one (`true`). */

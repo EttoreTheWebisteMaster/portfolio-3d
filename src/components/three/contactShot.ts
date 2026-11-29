@@ -1,12 +1,12 @@
 import * as THREE from "three";
 
-import { ease, journey, seg } from "@/lib/journey";
+import { journey, seg } from "@/lib/journey";
 import { pointer } from "@/lib/pointer";
 
 /** The Contact set is parked far to the other side from About, so no light reaches it. */
 export const ORIGIN = new THREE.Vector3(-200, 0, 0);
-/** Journey position where About cuts to Contact, in the gap between their copy. */
-export const CONTACT_AT = 2.5;
+/** Journey position where About cuts to Contact: the instant everything is black, when the next page's copy comes in. */
+export const CONTACT_AT = 2.42;
 
 /** Is the camera on Contact? Read by the rig and the grade. */
 export const onContact = () => journey.current >= CONTACT_AT;
@@ -38,20 +38,11 @@ export const settled = () => arrival() >= 1;
 export function lampRise() {
   const pos = journey.current;
   const stutter = Math.sin(pos * 520) > -0.25 ? 1 : 0.2;
-  const hold = seg(pos, [CONTACT_AT + 0.2, CONTACT_AT + 0.4]);
-  // It never starts from nothing: a dim filament is already there when the lens comes out of the black, and the lamp catches slowly.
+  const hold = seg(pos, [CONTACT_AT + 0.12, CONTACT_AT + 0.28]);
+  // It never starts from nothing: a dim filament is already there at the cut, and the lamp catches at once.
   return (
-    THREE.MathUtils.lerp(0.06, 1, ease(seg(pos, [CONTACT_AT + 0.05, 2.9]))) *
+    THREE.MathUtils.lerp(0.2, 1, seg(pos, [CONTACT_AT, 2.75])) *
     THREE.MathUtils.lerp(stutter, 1, hold)
-  );
-}
-
-/** The lens closing and opening: 0 → 1 as the eye goes dark, held in the black for a beat at the cut, then back to 0 slowly as the lamp catches. Multiplies the exposure of both canvases. */
-export function blackout() {
-  const pos = journey.current;
-  return (
-    ease(seg(pos, [CONTACT_AT - 0.16, CONTACT_AT - 0.03])) *
-    (1 - ease(seg(pos, [CONTACT_AT + 0.07, CONTACT_AT + 0.36])))
   );
 }
 

@@ -1,6 +1,7 @@
 import * as THREE from "three";
 
 import { FLOOR_Y } from "./HeroLight";
+import { warm } from "./Warmup";
 
 /** Ground speed (units/s) one cycle of the walk clip covers. */
 const WALK_SPEED = 2;
@@ -68,12 +69,13 @@ export function stepStroller(
   // Any transition (in or out) cuts his walk: he is never on screen unless the room is the page.
   if (!live) {
     s.active = false;
-    s.robot.visible = false;
+    // The loader's warm-up draws him once, so his shaders are built before he first walks.
+    s.robot.visible = warm.on;
     s.wait = Math.max(s.wait, EVERY.min);
     return;
   }
   if (!s.active) {
-    s.robot.visible = false;
+    s.robot.visible = warm.on;
     s.wait -= dt;
     if (s.wait > 0) return;
     s.active = true;

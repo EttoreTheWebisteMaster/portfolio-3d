@@ -10,17 +10,14 @@ import { roomTone } from "@/lib/sound";
 import {
   closeUp,
   daylight,
-  eye,
   MARK_X,
   newPose,
   SPILL,
   spillFront,
   walk,
   walkPose,
-  ZOOM,
 } from "./walkPose";
 import { blobTexture, spillMaterial, sweepGeometry } from "./aboutRoom";
-import { CONTACT_AT } from "./contactShot";
 import { FLOOR_Y } from "./HeroLight";
 import { warm } from "./Warmup";
 
@@ -31,8 +28,6 @@ const RIM = 120;
 const SKY = 0.8;
 /** A broad soft light on the wall to his right, behind the text column: it keeps the wall cream where the key's cone falls off, so the ink reads. */
 const WALL = 110;
-/** The glint: one small cold light in front of his face that outlives the room while the lens pushes in. */
-const GLINT = 30;
 /** The close-up's light on his face. */
 const CLOSE = 70;
 
@@ -43,7 +38,6 @@ export default function AboutScene() {
   const key = useRef<THREE.SpotLight>(null);
   const fill = useRef<THREE.PointLight>(null);
   const rim = useRef<THREE.SpotLight>(null);
-  const glint = useRef<THREE.PointLight>(null);
   const lens = useRef<THREE.PointLight>(null);
   const sky = useRef<THREE.HemisphereLight>(null);
   const wall = useRef<THREE.PointLight>(null);
@@ -74,17 +68,6 @@ export default function AboutScene() {
     if (wall.current) wall.current.intensity = WALL * d;
     // The soft light of the close-up: on his face while the lens is on him, gone as he walks off. It stays where it is; only its strength follows the shot.
     if (lens.current) lens.current.intensity = CLOSE * closeUp();
-    if (glint.current) {
-      const pos = journey.current;
-      glint.current.position
-        .copy(eye.pos)
-        .addScaledVector(eye.facing, 1.4)
-        .setY(eye.pos.y + 0.25);
-      glint.current.intensity =
-        GLINT *
-        ease(seg(pos, [ZOOM[0] + 0.04, ZOOM[0] + 0.24])) *
-        (1 - ease(seg(pos, [CONTACT_AT - 0.2, CONTACT_AT - 0.03])));
-    }
     // Drawn from the first frame of the walk: it is transparent where the daylight has not reached yet, so nothing switches on.
     if (room.current) room.current.visible = journey.current > 1 || warm.on;
     setFront(spillFront());
@@ -137,13 +120,6 @@ export default function AboutScene() {
         color="#ffe2c0"
         intensity={0}
         distance={16}
-        decay={2}
-      />
-      <pointLight
-        ref={glint}
-        color="#cfe6ee"
-        intensity={0}
-        distance={8}
         decay={2}
       />
       <pointLight

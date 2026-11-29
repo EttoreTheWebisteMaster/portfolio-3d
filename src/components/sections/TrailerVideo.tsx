@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 
 import { caseState, LAND, whenLanded } from "@/lib/caseMotion";
 import { gsap } from "@/lib/gsap";
+import { onEnter } from "@/lib/loading";
 import { view } from "@/lib/projects";
 import { volumeGain } from "@/lib/sound";
 
@@ -40,13 +41,18 @@ export default function TrailerVideo({
       }
     };
     if (caseState.diving) video.pause();
+    let landed = false;
+    // The film is fetched once the visitor is in, never while the loader is still bringing the scene (opened from Projects, it is already cached). No `autoPlay`: a source set late would restart a parked film.
+    const offEnter = onEnter(() => {
+      if (!video.getAttribute("src")) video.src = src;
+      if (landed) play();
+    });
 
     // The sound does not stop with the programme's trailer: this one takes it up at the same moment and the same level, so nothing cuts.
     const reduced = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
     let fade: gsap.core.Tween | null = null;
-    let landed = false;
     const handOver = () => {
       if (!caseState.held || !caseState.programme) return;
       gsap.ticker.remove(handOver);
@@ -80,17 +86,16 @@ export default function TrailerVideo({
       });
     });
     return () => {
+      offEnter();
       gsap.ticker.remove(handOver);
       fade?.kill();
       stopWait();
     };
-  }, [poster]);
+  }, [poster, src]);
   return (
     <video
       ref={ref}
-      src={src}
       poster={poster}
-      autoPlay
       muted
       loop
       playsInline
