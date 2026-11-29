@@ -30,7 +30,13 @@ export default function PageSnap() {
     const pages = gsap.utils.toArray<HTMLElement>("[data-page]");
     if (pages.length === 0) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const top = (i: number) => pages[i].offsetTop;
+    // Page tops are measured when a page changes size, never read on every scroll event.
+    let tops: number[] = [];
+    const measure = () => {
+      tops = pages.map(page => page.offsetTop);
+    };
+    measure();
+    const top = (i: number) => tops[i];
     const nearest = () =>
       pages.reduce(
         (best, _, i) =>
@@ -175,6 +181,8 @@ export default function PageSnap() {
     const settle = () => {
       if (busy || scrub.on || view.held || caseState.open) return;
       index = nearest();
+      // The End key and the scrollbar land on a page too: the address and title follow. A case study's own address is left alone, even before it has registered as open.
+      if (pathIndex(window.location.pathname) >= 0) setUrl(index, false);
       if (Math.abs(top(index) - window.scrollY) > 1)
         gsap.to(window, {
           scrollTo: { y: top(index), autoKill: false },
@@ -241,13 +249,26 @@ export default function PageSnap() {
 
     // Resizing keeps the journey where it is: the position is re-applied to the new page heights.
     const onResize = () => {
+      measure();
+      // A move in flight aims at the old heights: drop it and land where it was heading, which the address already names.
+      if (busy) {
+        const cutting = !!cutTl?.isActive();
+        stop();
+        busy = false;
+        window.scrollTo(0, top(index));
+        publishScroll();
+        if (cutting)
+          window.dispatchEvent(new CustomEvent(CUT_EVENT, { detail: index }));
+        return;
+      }
       const j = journey.current;
       const at = Math.floor(j);
       if (j > at && at + 1 < pages.length) {
         window.scrollTo(0, top(at) + (j - at) * (top(at + 1) - top(at)));
         return;
       }
-      index = nearest();
+      // The old scroll position means nothing against the new heights: the page the visitor was on is the one that stays.
+      index = gsap.utils.clamp(0, pages.length - 1, Math.round(j));
       window.scrollTo(0, top(index));
     };
 
@@ -259,10 +280,18 @@ export default function PageSnap() {
 
     // Wheel and touch over a scrolling box belong to the box: they never reach the page snapper, so the list scrolls freely.
     // (The observer's own `ignore` resolves its elements once, so a list that mounts later was left out.)
-    const OWN =
-      ".projects-index, .chat, .about-ask, .menu-overlay, .sound-toggle";
-    const box = (e: Event) =>
-      e.target instanceof Element ? e.target.closest<HTMLElement>(OWN) : null;
+    // The menu, the volume key and a project drum with rows to turn always keep them; a list only while it has something to scroll, so an empty panel never traps a swipe.
+    const HELD = ".menu-overlay, .sound-toggle, .projects-index:has(li + li)";
+    const LISTS = ".chat, .about-ask";
+    const box = (e: Event) => {
+      if (!(e.target instanceof Element)) return null;
+      const held = e.target.closest<HTMLElement>(HELD);
+      if (held) return held;
+      let list = e.target.closest<HTMLElement>(LISTS);
+      while (list && list.scrollHeight <= list.clientHeight)
+        list = list.parentElement?.closest<HTMLElement>(LISTS) ?? null;
+      return list;
+    };
     const keep = (e: Event) => {
       if (box(e)) e.stopPropagation();
     };
@@ -289,7 +318,6 @@ export default function PageSnap() {
       type: "wheel,touch",
       wheelSpeed: -1,
       tolerance: 12,
-      ignore: OWN,
       preventDefault: true,
       // Delta is negative towards the next page, for the wheel and for a swipe.
       onChange: self => {
@@ -339,7 +367,11 @@ export default function PageSnap() {
     window.addEventListener("click", onLink, true);
     window.addEventListener("resize", onResize);
     window.addEventListener("popstate", onPop);
+    // A page that grows or shrinks on its own (fonts, content) moves every page below it.
+    const sizes = new ResizeObserver(measure);
+    pages.forEach(page => sizes.observe(page));
     return () => {
+      sizes.disconnect();
       scrub.on = false;
       scrub.start = () => {};
       scrub.end = () => {};

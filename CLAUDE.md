@@ -1,4 +1,6 @@
 @AGENTS.md
+@.claude/taste/do.md
+@.claude/taste/avoid.md
 
 # Project
 

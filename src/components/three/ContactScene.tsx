@@ -1,6 +1,6 @@
 "use client";
 
-import { useFrame, useThree } from "@react-three/fiber";
+import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 
@@ -44,8 +44,6 @@ function fade() {
 
 /** The far half of the pool, drawn by the canvas behind the copy: lent the pool just before that canvas draws, and given it back after. */
 function Far({ set }: Readonly<{ set: React.RefObject<THREE.Group | null> }>) {
-  const { gl, scene, camera } = useThree();
-  const built = useRef(false);
   useEffect(() => {
     stage.far = set.current;
     return () => {
@@ -55,11 +53,8 @@ function Far({ set }: Readonly<{ set: React.RefObject<THREE.Group | null> }>) {
   useFrame(() => {
     const crowd = stage.crowd;
     if (!crowd || !stage.far) return;
-    if (!built.current) {
-      built.current = true;
-      crowd.compileFar(() => gl.compile(scene, camera));
-    }
-    if (onContact()) crowd.lend(stage.far, false);
+    // The warm-up draws the far half too, through the composer, so its real programs are built behind the loader.
+    if (onContact() || warm.state === 3) crowd.lend(stage.far, false);
   }, 0.9);
   useFrame(() => stage.crowd?.restore(), 2);
   return null;
@@ -90,7 +85,9 @@ export default function ContactScene({
     const rise = lampRise() * presence();
     // The lamp breathes a hair, like a bulb on a long cable.
     const breath = 1 + 0.025 * Math.sin(t * 1.3) + 0.012 * Math.sin(t * 5.7);
-    if (group.current) group.current.visible = on || warm.on;
+    if (group.current)
+      group.current.visible =
+        warm.state >= 0 ? warm.state === 3 : on || warm.front;
     // The lights stay in the scene (a changing light count would recompile every material at the cut); only their strength follows the page. A copy brightens the beam for a beat.
     if (key.current) key.current.intensity = on ? KEY * rise * breath : 0;
     if (fill.current) fill.current.intensity = on ? FILL * rise : 0;

@@ -1,8 +1,8 @@
-Task: Page parallax shipped: PR #44 merged (26097cf). Projects, About and Contact elements each drift on their own depth and phase (CSS translate, softer 14/9px); Home keeps its original quickTo motion.
-Branch: main (up to date)
-Done: Loader (#32), Navbar (#35), Home (#36, #39), Projects (#37), Case study (#41), About (#42), Contact leave (#43), Page parallax (#44).
-Next: Feel the parallax in the browser (smoothness, Projects swap vs drift, chat/input hit areas); Contact headline "TOGETHER" mark overlaps "LET'S WORK" in the 1440 shot (check if intended); 375 and back/forward; Contact + footer, Transitions, Sound, global pass.
+Task: Perf work, copy and motion tweaks, and review fixes pushed to PR #48; not merged.
+Branch: perf/audit-fixes
+Done: Loader (#32), Navbar (#35), Home (#36, #39), Projects (#37), Case study (#41, #46), About (#42), Contact leave (#43), Page parallax (#44), Hydration fix (#47).
+Next: Decide Contact background (exposure 0 past the cut: black now, one-line fix lights the room); feel test on desktop and phone; merge PR #48. After: GSAP NodeList warning (reduced motion, Pausa); production build and performance numbers; gallery at 375; back/forward; global pass.
 Blocked: none (CI `gemini` job fails on its CLI run, not required).
-Files: uncommitted `src/components/three/contactBot.ts` (one-line `target` change, not from this task); STATE.md.
-Decisions: depth layers use `translate` so entrances' transform is untouched; will-change scoped to non-Home pages.
-Rejected: reviewer P2s (merge the two .map calls, skip off-screen layers, drop redundant removeProperty), left as is.
+Files: none uncommitted.
+Decisions: replaced media gets a new filename (30-day cache); ponytail plugin enabled globally, not in project settings; Contact headline fine at 1440 and 375; commit body lines ≤100 chars (commitlint); push needs `-c http.postBuffer=524288000`.
+Rejected: `last_update` version variable for cache busting.

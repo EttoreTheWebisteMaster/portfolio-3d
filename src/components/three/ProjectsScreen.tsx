@@ -126,6 +126,31 @@ export default function ProjectsScreen({
   const gl = useThree(state => state.gl);
   const { video, tex: picture } = useMemo(() => trailer(), []);
   const arc = useMemo(() => curvedPlane(), []);
+  // A dark frame stands in for the film until its first frame is in: a video texture uploaded with no picture is a GL error.
+  const dark = useMemo(() => {
+    const tex = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.needsUpdate = true;
+    return tex;
+  }, []);
+  useEffect(() => () => dark.dispose(), [dark]);
+  useEffect(() => {
+    warm.film = compile => {
+      const material = mat.current;
+      if (!material) return Promise.resolve();
+      const was = material.map;
+      material.map = picture;
+      material.needsUpdate = true;
+      // The program is requested synchronously, so the map can go straight back.
+      const done = compile();
+      material.map = was;
+      material.needsUpdate = true;
+      return done;
+    };
+    return () => {
+      warm.film = null;
+    };
+  }, [picture]);
   const shown = useRef(0);
   const glow = useMemo(() => dustTexture(), []);
   useMemo(() => RectAreaLightUniformsLib.init(), []);
@@ -196,6 +221,13 @@ export default function ProjectsScreen({
     const y = CAM_END[1] + (1 - (cy / size.height) * 2) * halfH;
     const z = CAM_END[2] - SCREEN_DIST;
     Object.assign(view.screen, { x, y, z, w, h });
+    // The film takes the screen the moment it has a picture to show.
+    const film = video && video.readyState >= 2 ? picture : dark;
+    if (mat.current && mat.current.map !== film) {
+      mat.current.map = film;
+      // The video's sRGB decode is built into the shader, so a swapped map needs a new program or the picture washes out.
+      mat.current.needsUpdate = true;
+    }
     // The projector's slight unsteadiness, once the picture is up.
     const t = clock.elapsedTime;
     const flicker = reduced
@@ -239,7 +271,7 @@ export default function ProjectsScreen({
       <mesh ref={mesh} visible={false} geometry={arc}>
         <meshBasicMaterial
           ref={mat}
-          map={picture}
+          map={dark}
           toneMapped={false}
           transparent
           onBeforeCompile={roundCorners}

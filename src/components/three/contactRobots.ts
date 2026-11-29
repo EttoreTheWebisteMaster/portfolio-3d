@@ -10,13 +10,15 @@ import {
   presence,
   settled,
 } from "./contactShot";
-import { warm } from "./Warmup";
+import { uncull, warm } from "./Warmup";
 
 /** Where the Contact set's two halves live: the near one is in the canvas over the copy, the far one in the canvas behind it. The pool is drawn in both, each showing its own half. */
 export const stage = {
   crowd: null as Crowd | null,
   near: null as THREE.Object3D | null,
   far: null as THREE.Object3D | null,
+  /** Draws the near canvas once with the whole set and every robot in, so its shaders and passes are built; resolves when it is done. Set by that canvas. */
+  warmFront: null as (() => Promise<void>) | null,
 };
 
 const BOTS = 48;
@@ -39,6 +41,7 @@ export default class Crowd {
   private next = START;
   private view = { width: 1280, height: 720 };
   private seen: boolean[] = [];
+  private recull: (() => void) | null = null;
 
   constructor(gltf: GLTF) {
     const box = new THREE.Box3().setFromObject(gltf.scene);
@@ -101,9 +104,12 @@ export default class Crowd {
   /** Moves the pool into one canvas's set and shows only the half that canvas draws. Undone by `restore`. */
   lend(set: THREE.Object3D, near: boolean) {
     set.add(this.group);
+    // Parked robots sit outside the shot: the warm-up must draw them all the same.
+    if (warm.state === 3) this.recull = uncull(this.group);
     this.seen = this.bots.map(bot => bot.root.visible);
     this.bots.forEach((bot, i) => {
-      const show = this.seen[i] && bot.front === near;
+      // The warm-up draws every robot in each half, whichever depth it is parked at.
+      const show = warm.state === 3 || (this.seen[i] && bot.front === near);
       bot.root.visible = show;
       bot.blob.visible = show;
     });
@@ -111,26 +117,14 @@ export default class Crowd {
 
   restore() {
     if (!this.seen.length) return;
+    this.recull?.();
+    this.recull = null;
     this.bots.forEach((bot, i) => {
       bot.root.visible = this.seen[i];
       bot.blob.visible = this.seen[i];
     });
     this.seen = [];
     stage.near?.add(this.group);
-  }
-
-  /** Builds the far canvas's shaders for the pool, once, while the loader still holds. */
-  compileFar(compile: () => void) {
-    const set = stage.far;
-    if (!set) return;
-    const was = set.visible;
-    set.visible = true;
-    set.add(this.group);
-    for (const bot of this.bots) bot.root.visible = bot.blob.visible = true;
-    compile();
-    set.visible = was;
-    stage.near?.add(this.group);
-    this.leave();
   }
 
   /** Shows the pool and its set for the length of `compile`, so every shader is built before the first walker. */

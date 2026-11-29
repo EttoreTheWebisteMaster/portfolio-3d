@@ -44,6 +44,7 @@ import {
 } from "./walkPose";
 import { FOCUS, onContact } from "./contactShot";
 import { front } from "./frontShare";
+import { warm } from "./Warmup";
 
 const forward = new THREE.Vector3();
 const scratch = new THREE.Vector3();
@@ -162,6 +163,8 @@ export default function HeroEffects({
       fx.cocMaterial.focusRange = FOCUS.range;
       fx.bokehScale = FOCUS.bokeh;
     }
+    // The warm-up draws with the lens soft once, so the blur passes are built behind the loader and the first move never compiles them.
+    if (warm.on) fx.bokehScale = Math.max(fx.bokehScale, 1);
   });
 
   return (

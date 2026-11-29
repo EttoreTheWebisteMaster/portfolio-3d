@@ -101,22 +101,20 @@ const pausa: CaseStudyContent = {
       alt: "Pausa screens: settings, activities, quiz and break timer",
     },
     {
-      kind: "video",
-      src: "/projects/pausa/case-study/video-3.mp4",
-      alt: "Break reminders arriving as notifications",
-    },
-    {
       kind: "image",
       src: "/projects/pausa/case-study/photo-2.webp",
       alt: "Every break lasts 15 seconds",
     },
+    {
+      kind: "video",
+      src: "/projects/pausa/case-study/video-3.mp4",
+      alt: "Break reminders arriving as notifications",
+    },
   ],
   swatches: [
     { name: "Primary", tone: "brand", hex: "#0058BC" },
-    { name: "Secondary", tone: "gold", hex: "#C9A200" },
-    { name: "Tertiary", tone: "ring", hex: "#CC2200" },
-    { name: "Background", tone: "bg", hex: "#FDFCFF" },
-    { name: "Typography", tone: "ink", hex: "#1A1A33" },
+    { name: "Secondary", tone: "bg", hex: "#FDFCFF" },
+    { name: "Tertiary", tone: "ink", hex: "#1A1A33" },
   ],
   typeface: "SF Pro",
   typeNote:

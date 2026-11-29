@@ -21,17 +21,19 @@ const security = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Dev only: lets a phone on the home network load the dev server by its IP, or the page never hydrates and the loader sits on 0.
+  allowedDevOrigins: ["192.168.*.*"],
   experimental: {
     agentFeedback: true,
   },
   cacheComponents: true,
   partialPrefetching: true,
-  // Heavy static files: a week in the browser, then refreshed quietly. Never the /projects pages themselves, only their images.
+  // Heavy static files (the robot, the films, the pictures): downloaded once, then served from the browser for a month and refreshed quietly. Never the /projects pages themselves, only their media.
   async headers() {
     const cached = [
       {
         key: "Cache-Control",
-        value: "public, max-age=604800, stale-while-revalidate=86400",
+        value: "public, max-age=2592000, stale-while-revalidate=86400",
       },
     ];
     return [
@@ -39,7 +41,7 @@ const nextConfig: NextConfig = {
       ...[
         "/models/:path*",
         "/video/:path*",
-        "/projects/:file(.+\\.(?:jpg|png|webp))",
+        "/projects/:file(.+\\.(?:jpg|png|webp|avif|mp4|webm))",
       ].map(source => ({ source, headers: cached })),
     ];
   },

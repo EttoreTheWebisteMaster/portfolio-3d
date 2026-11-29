@@ -12,10 +12,10 @@ import LoaderChoice from "./LoaderChoice";
 
 const C = 160;
 const R = 150;
-/** The countdown, 3 → 0, takes at least this long, at one constant speed. */
+/** The countdown, 3 → 0, at one constant speed. */
 const COUNT_MS = 1500;
-/** The first visit is longer, so there is time to read the two buttons and choose. */
-const FIRST_COUNT_MS = 3000;
+/** Longer when there is a choice to read, or the connection is slow. */
+const LONG_COUNT_MS = 3000;
 /** The countdown waits for this many smooth frames in a row (each under STEADY_MS) before it starts, and gives up waiting after SETTLE_MAX_MS. */
 const STEADY_FRAMES = 6;
 const STEADY_MS = 24;
@@ -30,26 +30,25 @@ const HOLD_MS = 130;
 /** The bars' close-in is this far along when the hero's opening shot starts. */
 const HERO_AT = 0.45;
 
-/** The countdown is planned a little longer than the quicker of the last two loads, so it ends just after them. */
-const LOAD_MARGIN = 1.15;
-/** However slow a past load was, the countdown is never planned longer than this. */
-const MAX_PLAN_MS = 8000;
 const LOAD_KEY = "load-ms";
 
-/** The length of the countdown: constant speed from start to end, never under `floor`. `spent` is how long the load has already run when it starts. */
-function planMs(floor: number, spent: number) {
+/** Slow: the browser says so (Chromium only), or even the quicker of the last two loads outlasted the short countdown. */
+function slowConnection() {
+  const net = (
+    navigator as Navigator & {
+      connection?: { effectiveType?: string; saveData?: boolean };
+    }
+  ).connection;
+  if (net?.saveData || (net?.effectiveType && net.effectiveType !== "4g"))
+    return true;
   try {
     const past = (window.localStorage.getItem(LOAD_KEY) ?? "")
       .split(",")
       .map(Number)
       .filter(ms => ms > 0);
-    if (past.length === 0) return floor;
-    return Math.min(
-      Math.max(floor, Math.min(...past) * LOAD_MARGIN - spent),
-      MAX_PLAN_MS
-    );
+    return past.length > 0 && Math.min(...past) > COUNT_MS;
   } catch {
-    return floor;
+    return false;
   }
 }
 
@@ -82,15 +81,17 @@ export default function Loader() {
   const choice = useRef<HTMLDivElement>(null);
   const exit = useRef<() => void>(() => {});
   const counted = useRef<Animation[] | null>(null);
-  // How fast the countdown runs (1 = its own length), and when it started.
-  const pace = useRef({ rate: 1, at: 0 });
+  // When the countdown started.
+  const startedAt = useRef(0);
   // Coming back from a case study the visitor has already entered: no loading page, the page is theirs at once.
   const [skip] = useState(() => getLoading().entered);
   const [phase, setPhase] = useState<"on" | "out" | "gone">(
     skip ? "gone" : "on"
   );
   const [count] = useState(() =>
-    hasSoundChoice() ? COUNT_MS : FIRST_COUNT_MS
+    typeof window === "undefined" || (hasSoundChoice() && !slowConnection())
+      ? COUNT_MS
+      : LONG_COUNT_MS
   );
   // The countdown stands still while the visitor has a pointer or the keyboard focus on a button, and picks silence once they have left.
   const over = useRef({ pointer: false, focus: false });
@@ -113,22 +114,18 @@ export default function Loader() {
   useEffect(() => {
     if (skip || getLoading().entered) return;
     let live = true;
-    const mounted = performance.now();
     const start = () => {
       const el = root.current;
       if (!live || !el || counted.current) return;
       el.style.setProperty("--count", `${count}ms`);
       el.dataset.count = "";
       // The digits and the sweep are CSS animations that run by themselves on the compositor, at one constant rate (a long frame cannot stutter them). The ticker only pauses them and reads the time.
-      const now = performance.now();
-      const rate = count / planMs(count, now - mounted);
-      pace.current = { rate, at: now };
+      startedAt.current = performance.now();
       counted.current = (
         leader.current?.getAnimations({ subtree: true }) ?? []
       ).map(a => {
         a.pause();
         a.currentTime = 0;
-        a.playbackRate = rate;
         a.play();
         return a;
       });
@@ -168,7 +165,7 @@ export default function Loader() {
     let percent = -1;
     let heroOn = false;
     let shown = -1;
-    // The countdown: constant speed, 3 → 0, never under its own length (1.5s, 3s on a first visit), planned from the past loads. It does not follow the load; it ends only once everything is in.
+    // The countdown: constant speed, 3 → 0, 1.5s, or 3s when asking or on a slow connection. It does not follow the load; it ends only once everything is in.
     let countT = -1;
     let last = 0;
     let stopped = false;
@@ -189,7 +186,7 @@ export default function Loader() {
       if (anims) {
         if (countT < 0) {
           // First frame with the countdown running: read it back from the moment it started.
-          countT = Math.min((now - pace.current.at) * pace.current.rate, count);
+          countT = Math.min(now - startedAt.current, count);
           last = now;
         }
         if (paused !== stopped) {
@@ -201,8 +198,7 @@ export default function Loader() {
           } else frozen.forEach(a => a.play());
         }
         // Real time (not the ticker's, which smooths long frames).
-        if (!paused)
-          countT = Math.min(countT + (now - last) * pace.current.rate, count);
+        if (!paused) countT = Math.min(countT + (now - last), count);
         last = now;
       }
       if (progress >= 1 && !saved) {
