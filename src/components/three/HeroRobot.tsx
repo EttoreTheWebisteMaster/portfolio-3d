@@ -18,6 +18,7 @@ import {
   seg,
 } from "@/lib/journey";
 
+import withMeshopt from "./withMeshopt";
 import { rimLit } from "./crowdLight";
 import { FLOOR_Y } from "./HeroLight";
 import {
@@ -91,7 +92,7 @@ export default function HeroRobot({
   progress,
   url,
 }: Readonly<{ progress: Progress; url: string }>) {
-  const gltf = useLoader(GLTFLoader, url);
+  const gltf = useLoader(GLTFLoader, url, withMeshopt);
   const turn = useRef<THREE.Group>(null);
   const mixer = useMemo(() => new THREE.AnimationMixer(gltf.scene), [gltf]);
 

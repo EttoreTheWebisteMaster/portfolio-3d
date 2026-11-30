@@ -77,7 +77,7 @@ const pausa: CaseStudyContent = {
   gallery: [
     {
       kind: "video",
-      src: "/projects/pausa/trailer.mp4",
+      src: "/projects/pausa/trailer-v2.mp4",
       alt: "Pausa trailer",
     },
     {
@@ -87,12 +87,12 @@ const pausa: CaseStudyContent = {
     },
     {
       kind: "video",
-      src: "/projects/pausa/case-study/video-2.mp4",
+      src: "/projects/pausa/case-study/video-2-v2.mp4",
       alt: "The wheel picking one of eight kinds of break",
     },
     {
       kind: "video",
-      src: "/projects/pausa/case-study/video-1.mp4",
+      src: "/projects/pausa/case-study/video-1-v2.mp4",
       alt: "Translating Pausa into Traditional Chinese",
     },
     {
@@ -107,7 +107,7 @@ const pausa: CaseStudyContent = {
     },
     {
       kind: "video",
-      src: "/projects/pausa/case-study/video-3.mp4",
+      src: "/projects/pausa/case-study/video-3-v2.mp4",
       alt: "Break reminders arriving as notifications",
     },
   ],

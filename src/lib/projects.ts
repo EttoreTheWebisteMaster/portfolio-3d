@@ -21,7 +21,7 @@ export const PROJECTS: readonly Project[] = [
     title: "Pausa",
     facts: "macOS menu-bar app · SwiftUI · 2026",
     discipline: "Product",
-    trailer: "/projects/pausa/trailer.mp4",
+    trailer: "/projects/pausa/trailer-v2.mp4",
     image: "/projects/pausa/thumbnail.webp",
     url: "https://pausa.ettoreserra.it",
     lead: "A free macOS menu-bar app that picks your next 15-second break. No account.",

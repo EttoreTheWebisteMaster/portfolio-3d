@@ -26,6 +26,7 @@ import {
   setCrowdFlag,
   startle,
 } from "./crowdHands";
+import withMeshopt from "./withMeshopt";
 import { makeLimp } from "./crowdLimp";
 import { darken, fadeCast, fadePools, rimLit } from "./crowdLight";
 import { makeStroller, stepStroller } from "./crowdStroller";
@@ -108,7 +109,7 @@ function Crowd({
   reduced,
   url,
 }: Readonly<{ progress: Progress; reduced: boolean; url: string }>) {
-  const gltf = useLoader(GLTFLoader, url);
+  const gltf = useLoader(GLTFLoader, url, withMeshopt);
   const camera = useThree(state => state.camera);
   const size = useThree(state => state.size);
   const scene = useThree(state => state.scene);
