@@ -82,7 +82,7 @@ const pausa: CaseStudyContent = {
     },
     {
       kind: "image",
-      src: "/projects/pausa/thumbnail.webp",
+      src: "/projects/pausa/thumbnail-v2.webp",
       alt: "Pausa, free for Mac",
     },
     {
@@ -155,7 +155,213 @@ const pausa: CaseStudyContent = {
   ],
 };
 
-const bySlug: Readonly<Record<string, CaseStudyContent>> = { pausa };
+const feeling: CaseStudyContent = {
+  statement:
+    "A T-shirt needs a world around it. Feeling starts with a graveyard, a red neon F and the people who rise to wear it.",
+  role: "Solo: brand, design & code",
+  stack: "Next.js · Prisma · Stripe",
+  platform: "Web, mobile-first",
+  status: "Built · 2024",
+  episodes: [
+    {
+      id: "idea",
+      title: "The idea",
+      line: "Back from the dead, ready to slay: one story across the film, the ads and the product.",
+    },
+    {
+      id: "system",
+      title: "Design system",
+      line: "Black, white and one neon red, so the artwork stays loud.",
+    },
+    {
+      id: "result",
+      title: "Final result",
+      line: "The Neon collection, from the first frame of the film to checkout.",
+    },
+  ],
+  gallery: [
+    {
+      kind: "video",
+      src: "/projects/feeling/trailer-v2.mp4",
+      alt: "Feeling trailer",
+    },
+    {
+      kind: "image",
+      src: "/projects/feeling/case-study/photo-1.webp",
+      alt: "Zombie hands reaching around the neon F artwork",
+    },
+    {
+      kind: "image",
+      src: "/projects/feeling/case-study/photo-2.webp",
+      alt: "Store screens on red: home, product, cart and menu",
+    },
+    {
+      kind: "image",
+      src: "/projects/feeling/case-study/photo-3.webp",
+      alt: "A zombie in the back-printed Neon tee in a graffiti alley",
+    },
+    {
+      kind: "video",
+      src: "/projects/feeling/case-study/video-1.mp4",
+      alt: "Feeling film: the dead rise in a graveyard under a neon F",
+    },
+    {
+      kind: "image",
+      src: "/projects/feeling/case-study/photo-10.webp",
+      alt: "The Neon tee product page and cart",
+    },
+    {
+      kind: "image",
+      src: "/projects/feeling/case-study/photo-4.webp",
+      alt: "Three mobile screens under the red Feeling wordmark",
+    },
+    {
+      kind: "image",
+      src: "/projects/feeling/case-study/photo-7.webp",
+      alt: "The Neon hoodie from behind on a city street",
+    },
+    {
+      kind: "image",
+      src: "/projects/feeling/case-study/photo-8.webp",
+      alt: "A skull-faced model walking in the Neon hoodie",
+    },
+    {
+      kind: "image",
+      src: "/projects/feeling/case-study/photo-6.webp",
+      alt: "Five mobile screens: home, collections, product, cart and menu",
+    },
+    {
+      kind: "image",
+      src: "/projects/feeling/case-study/photo-9.webp",
+      alt: "A zombie in the Neon tee under a full moon",
+    },
+    {
+      kind: "image",
+      src: "/projects/feeling/case-study/photo-5.webp",
+      alt: "Zombies in a graveyard facing a giant neon F",
+    },
+  ],
+  swatches: [
+    { name: "Primary", tone: "neon", hex: "#E01010" },
+    { name: "Secondary", tone: "black", hex: "#000000" },
+    { name: "Tertiary", tone: "white", hex: "#FFFFFF" },
+  ],
+  typeface: "Changa One",
+  typeNote:
+    "Changa One for the loud words. League Spartan for the shop: prices, sizes and buttons.",
+  weights: pausa.weights,
+  weightSample: "Wear how you feel",
+  glyphs: pausa.glyphs.replace("→", "€"),
+  scale: [
+    { step: "record", role: "Display", size: "48", sample: "NEON TEE" },
+    { step: "title", role: "Title", size: "36", sample: "My Orders" },
+    { step: "heading", role: "Heading", size: "24", sample: "Neon collection" },
+    { step: "body", role: "Body", size: "14", sample: "Product description" },
+    { step: "caption", role: "Caption", size: "12", sample: "Contact support" },
+  ],
+  shape: [
+    { kind: "radius", label: "Radius", value: "Square buttons" },
+    { kind: "grid", label: "Spacing", value: "4\u00a0px base" },
+    { kind: "shadow", label: "Elevation", value: "Soft shadow" },
+    { kind: "window", label: "Container", value: "1400\u00a0px max" },
+  ],
+};
+
+const theRoaster: CaseStudyContent = {
+  statement:
+    "A chat box is boring. Give it a face, a stage and a heckling crowd, and it’s a show.",
+  role: "Solo: design, code & AI art",
+  stack: "Next.js · Gemini 2.5 Flash",
+  platform: "Web",
+  status: "Live · October 2025",
+  episodes: [
+    {
+      id: "idea",
+      title: "The idea",
+      line: "His first AI API. I start friendly, collect details, then use them against you.",
+    },
+    {
+      id: "system",
+      title: "Design system",
+      line: "Curtain red, near-black and white. You’re “Crowd”. I’m “The Roaster”.",
+    },
+    {
+      id: "result",
+      title: "Final result",
+      line: "Lights off, thinking, talking: I act out every reply. Go on, try me.",
+    },
+  ],
+  gallery: [
+    {
+      kind: "video",
+      src: "/projects/the-roaster/trailer.mp4",
+      alt: "The Roaster trailer",
+    },
+    {
+      kind: "image",
+      src: "/projects/the-roaster/thumbnail.webp",
+      alt: "The Roaster: try to roast me if you can",
+    },
+    {
+      kind: "image",
+      src: "/projects/the-roaster/case-study/photo-2.webp",
+      alt: "The comedian on a stool under a spotlight, in a gold frame",
+    },
+    {
+      kind: "image",
+      src: "/projects/the-roaster/case-study/photo-3.webp",
+      alt: "Chat bubbles and stage portraits on a red wall",
+    },
+    {
+      kind: "image",
+      src: "/projects/the-roaster/case-study/photo-1.webp",
+      alt: "Three phone screens of a roast in progress",
+    },
+    {
+      kind: "image",
+      src: "/projects/the-roaster/case-study/photo-4.webp",
+      alt: "Four mobile screens: the dare, thinking, the roast and round two",
+    },
+  ],
+  swatches: [
+    { name: "Primary", tone: "roast", hex: "#C10007" },
+    { name: "Secondary", tone: "stage", hex: "#030712" },
+    { name: "Tertiary", tone: "white", hex: "#FFFFFF" },
+    { name: "Surface", tone: "field", hex: "#F3F4F6" },
+  ],
+  typeface: "System sans",
+  typeNote: "No custom font. Nobody came here for the typography.",
+  weights: [
+    { name: "Regular", value: 400 },
+    { name: "Semibold", value: 600 },
+    { name: "Bold", value: 700 },
+  ],
+  weightSample: "Try to roast me",
+  glyphs: pausa.glyphs,
+  scale: [
+    {
+      step: "record",
+      role: "Reply",
+      size: "20",
+      sample: "So, what brings you here?",
+    },
+    { step: "title", role: "Button", size: "18", sample: "Reload page" },
+    { step: "body", role: "Input", size: "16", sample: "Roast me…" },
+    { step: "caption", role: "Label", size: "14", sample: "Crowd" },
+  ],
+  shape: [
+    { kind: "radius", label: "Radius", value: "8 px bubbles, pill input" },
+    { kind: "grid", label: "Spacing", value: "4 px base" },
+    { kind: "shadow", label: "Elevation", value: "Flat, no shadows" },
+    { kind: "window", label: "Column", value: "700 px max" },
+  ],
+};
+
+const bySlug: Readonly<Record<string, CaseStudyContent>> = {
+  pausa,
+  feeling,
+  "the-roaster": theRoaster,
+};
 
 const TBA = "To be added";
 

@@ -22,11 +22,32 @@ export const PROJECTS: readonly Project[] = [
     facts: "macOS menu-bar app · SwiftUI · 2026",
     discipline: "Product",
     trailer: "/projects/pausa/trailer-v2.mp4",
-    image: "/projects/pausa/thumbnail.webp",
+    image: "/projects/pausa/thumbnail-v2.webp",
     url: "https://pausa.ettoreserra.it",
     lead: "A free macOS menu-bar app that picks your next 15-second break. No account.",
     summary:
       "Pausa lives in the macOS menu bar. When it is time to stop, a wheel picks one of eight kinds of break: move, breathe, snack, water, step outside. Each lasts 15 seconds. Breaks of 10 minutes or less raise vigor and lower fatigue (Albulescu et al., 2022, meta-analysis). I designed and built it alone, from product to visual system to SwiftUI.",
+  },
+  {
+    title: "Feeling",
+    facts: "Streetwear store · Next.js · 2024",
+    discipline: "Brand & web",
+    trailer: "/projects/feeling/trailer-v2.mp4",
+    image: "/projects/feeling/thumbnail.webp",
+    lead: "An AI-crafted streetwear brand and the store that sells it. Back from the dead.",
+    summary:
+      "Feeling is a streetwear brand built around one neon F. Its first drop, the Neon collection, comes with an AI-made zombie world: film, campaign images and ads. The mobile-first store covers collections, product, cart and checkout. I made it alone, from brand to code.",
+  },
+  {
+    title: "The Roaster",
+    facts: "AI comedian · Next.js · Gemini · 2025",
+    discipline: "AI & web",
+    trailer: "/projects/the-roaster/trailer.mp4",
+    image: "/projects/the-roaster/thumbnail.webp",
+    url: "https://the-roaster.vercel.app",
+    lead: "I’m an AI comedian. Tell me about yourself. You’ll regret it.",
+    summary:
+      "Ettore wanted to learn how AI works, so he built me: his first project on an AI API. He likes stand-up, so I got a stool, a mic and a spotlight. You type, I think, I roast. He made the art with AI and the rest alone. I got the talent.",
   },
 ];
 

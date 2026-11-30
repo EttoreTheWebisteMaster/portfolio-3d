@@ -23,7 +23,10 @@ export default function TrailerVideo({
     if (!video) return;
     video.muted = true;
     // The programme's trailer stopped here when the dive began: this one carries on from the same frame.
-    const from = view.video?.currentTime ?? 0;
+    // Another project's film (one case study linking to the next) hands over nothing.
+    const programme = () =>
+      view.video?.src.endsWith(src) ? view.video.currentTime : undefined;
+    const from = programme() ?? 0;
     if (from > 0) {
       const seek = () => {
         video.currentTime = from;
@@ -35,7 +38,7 @@ export default function TrailerVideo({
     // Parked (swapped for its still, or reduced motion): it stays stopped.
     const play = () => {
       if (video.paused && video.dataset.parked === undefined) {
-        const at = view.video?.currentTime ?? 0;
+        const at = programme() ?? 0;
         if (at > 0) video.currentTime = at;
         void video.play().catch(() => {});
       }
@@ -60,7 +63,7 @@ export default function TrailerVideo({
       if (landed) return;
       const level = Math.min(volumeGain(), 1);
       if (level === 0 || video.dataset.parked !== undefined) return;
-      video.currentTime = view.video?.currentTime ?? video.currentTime;
+      video.currentTime = programme() ?? video.currentTime;
       video.volume = level;
       video.muted = false;
       void video.play().catch(() => {

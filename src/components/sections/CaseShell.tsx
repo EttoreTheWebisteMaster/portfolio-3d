@@ -40,6 +40,9 @@ export default function CaseShell({
     shells++;
     caseState.open = true;
     caseState.shown = true;
+    // A shell that takes over from another starts clean.
+    caseState.closing = false;
+    caseState.after = null;
     // A reopened case study starts at the top.
     if (scroll.current) scroll.current.scrollTop = 0;
     scroll.current?.focus({ preventScroll: true });

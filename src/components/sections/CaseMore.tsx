@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 
 import { PROJECTS, slugOf } from "@/lib/projects";
@@ -14,14 +15,22 @@ export default function CaseMore({ current }: Readonly<{ current: number }>) {
         More projects
       </h2>
       <ul data-reveal="stagger" className="more-cards">
-        {others.map(({ project, i }) => (
+        {others.map(({ project }) => (
           <li key={project.title}>
             <Link
               href={`/projects/${slugOf(project.title)}`}
               scroll={false}
+              replace
               className="more-card"
             >
-              <span className="more-card-still" data-tone={i % 4} aria-hidden />
+              <span className="more-card-still">
+                <Image
+                  src={project.image}
+                  alt=""
+                  fill
+                  sizes="(max-width: 1023px) 50vw, 25vw"
+                />
+              </span>
               <span className="more-card-title">{project.title}</span>
               <span className="more-card-meta">{project.discipline}</span>
             </Link>

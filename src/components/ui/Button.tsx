@@ -17,6 +17,8 @@ type Props = Readonly<
     size?: "md" | "sm" | "xl";
     /** Renders a link instead of a button. */
     href?: string;
+    /** A link that takes this history entry instead of adding one. */
+    replace?: boolean;
     /** Opens the link in a new tab. */
     external?: boolean;
     /** Adds the exit-and-enter arrow. */
@@ -57,6 +59,7 @@ export default function Button({
   size = "md",
   href,
   external,
+  replace,
   arrow,
   className,
   children,
@@ -79,6 +82,7 @@ export default function Button({
       <Link
         href={href}
         scroll={false}
+        replace={replace}
         className={cls}
         {...(props as unknown as ComponentProps<"a">)}
         {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
