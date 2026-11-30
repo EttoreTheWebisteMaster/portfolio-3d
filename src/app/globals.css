@@ -3858,6 +3858,37 @@ html[data-scrub] .timecode .track::after {
     color: var(--text-secondary);
   }
 }
+/* Boards that carry their own text: one per row, all one size, short enough to be read whole on one screen. */
+@utility case-plates {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: var(--space-7);
+  justify-items: center;
+}
+@utility case-plate {
+  position: relative;
+  overflow: hidden;
+  width: min(100%, 120svh);
+  border-radius: var(--space-4);
+  @apply curtain;
+  & > a {
+    display: block;
+    border-radius: inherit;
+    & > img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    /* Inside the edge: the plate clips anything drawn outside it. */
+    &:focus-visible {
+      outline: 3px solid var(--color-night);
+      outline-offset: -3px;
+    }
+    &:active {
+      opacity: 0.85;
+    }
+  }
+}
 /* Every character of the face as an outline that slides sideways with the scroll. */
 @utility system-glyphs {
   width: max-content;
@@ -4062,6 +4093,10 @@ html[data-scrub] .timecode .track::after {
   grid-template-columns: repeat(6, minmax(0, 1fr));
   grid-auto-rows: 13vw;
   gap: var(--space-3);
+  /* Two pieces set their own height. */
+  &[data-count="2"] {
+    grid-auto-rows: auto;
+  }
   @media (min-width: 1024px) {
     grid-template-columns: repeat(12, minmax(0, 1fr));
     grid-auto-rows: clamp(40px, 4.4vw, 72px);
@@ -4140,6 +4175,14 @@ html[data-scrub] .timecode .track::after {
       &:nth-child(6) {
         grid-area: 14 / 1 / 20 / 13;
       }
+    }
+  }
+  /* Two pieces, trailer and logo: equal columns on desktop, stacked on a phone. */
+  [data-count="2"] > &:nth-child(n) {
+    grid-area: auto / 1 / auto / -1;
+    aspect-ratio: 16 / 9;
+    @media (min-width: 1024px) {
+      grid-area: auto / span 6;
     }
   }
   [data-project="the-roaster"] & {

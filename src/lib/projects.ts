@@ -49,6 +49,16 @@ export const PROJECTS: readonly Project[] = [
     summary:
       "Ettore wanted to learn how AI works, so he built me: his first project on an AI API. He likes stand-up, so I got a stool, a mic and a spotlight. You type, I think, I roast. He made the art with AI and the rest alone. I got the talent.",
   },
+  {
+    title: "Mr Fruitman",
+    facts: "Logo design · Adobe Illustrator · 2022",
+    discipline: "Brand & illustration",
+    trailer: "/projects/mr-fruitman/trailer.mp4",
+    image: "/projects/mr-fruitman/thumbnail.webp",
+    lead: "A logo for a street vendor who sells topped fruit skewers from a bicycle.",
+    summary:
+      "Fun, retro and a bit quirky: that was the brief. I listened to swing jazz, studied the 1920s and drew a vendor who tips his cap and holds a skewer. Sketches, colour, vector, lettering, client review.",
+  },
 ];
 
 /** Fallback length in seconds until the clip's metadata has loaded. */

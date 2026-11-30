@@ -192,7 +192,7 @@ export default function PageSnap() {
     };
 
     const onKey = (e: KeyboardEvent) => {
-      if (caseState.open || scrub.on) return;
+      if (e.defaultPrevented || caseState.open || scrub.on) return;
       // Typing and the controls that own the arrows keep them; everywhere else the keys turn the page.
       if (
         e.target instanceof HTMLElement &&
