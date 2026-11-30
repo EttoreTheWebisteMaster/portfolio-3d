@@ -4,12 +4,13 @@ import { useFrame, useLoader, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 
+import withMeshopt from "./withMeshopt";
 import Crowd, { stage } from "./contactRobots";
 import { onContact } from "./contactShot";
 
 /** The walking robots. The pool lives in contactRobots.ts; this only steps it while the camera is on Contact. */
 export default function ContactCrowd({ url }: Readonly<{ url: string }>) {
-  const gltf = useLoader(GLTFLoader, url);
+  const gltf = useLoader(GLTFLoader, url, withMeshopt);
   const crowd = useMemo(() => new Crowd(gltf), [gltf]);
   const reduced = useRef(false);
   const { gl, scene, camera } = useThree();

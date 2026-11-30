@@ -39,6 +39,8 @@ function part(clip: THREE.AnimationClip, legs: boolean) {
 const BLOB = 0.6;
 const FOOT = 0.36;
 const UP = new THREE.Vector3(0, 1, 0);
+const ROOM_TINT = new THREE.Color("#4a5254");
+const TINT = 0.25;
 
 export const rand = (a: number, b: number) => a + Math.random() * (b - a);
 
@@ -89,7 +91,8 @@ export class Bot {
       if (!m) {
         // Standard, not physical: the lacquer sheen is not worth a second shader. Transparent so the page's presence can fade it.
         m = new THREE.MeshStandardMaterial({
-          color: p.color,
+          // Pulled towards the room's cold grey, so the paint sits in the same light as the set.
+          color: new THREE.Color(p.color).lerp(ROOM_TINT, TINT),
           metalness: p.metalness,
           roughness: p.roughness,
           flatShading: obj.material.flatShading,
@@ -99,6 +102,8 @@ export class Bot {
         this.mats.push(m);
       }
       obj.material = m;
+      // A skinned mesh keeps the bounds of the first pose it was culled with: a walking one then vanishes, leaving its shadow.
+      obj.frustumCulled = false;
     });
     const find = (name: string) =>
       THREE.AnimationClip.findByName(gltf.animations, name);

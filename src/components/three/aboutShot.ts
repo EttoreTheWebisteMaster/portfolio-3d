@@ -4,6 +4,7 @@ import { diveBlur, diveState } from "@/lib/caseMotion";
 import { ease, journey, seg } from "@/lib/journey";
 import { pointer } from "@/lib/pointer";
 
+import { onContact } from "./contactShot";
 import { FLOOR_Y } from "./HeroLight";
 import {
   eye,
@@ -166,11 +167,16 @@ export function walkCamera(
   camera.updateProjectionMatrix();
 }
 
+/** How far under full exposure the Contact room sits (0 = full, 1 = black). */
+const CONTACT_DIM = 0.475;
+
 /** Exposure of the lens: a swell as the daylight comes up that settles like an eye adapting, and the dim into Contact. */
 export function exposure(base: number) {
   const w = walk();
   const bloom = Math.sin(Math.PI * seg(w, SHOT.daylight) ** 0.8) * 0.25;
-  return (base + bloom) * (1 - dimming()) * (1 - 0.3 * closeUp());
+  // The dim ends at the cut: past it the Contact room is exposed again, held a little low.
+  const dim = onContact() ? CONTACT_DIM : dimming();
+  return (base + bloom) * (1 - dim) * (1 - 0.3 * closeUp());
 }
 
 let measured = "";
