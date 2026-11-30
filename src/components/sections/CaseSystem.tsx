@@ -1,9 +1,42 @@
+import Image from "next/image";
+
 import { type CaseStudyContent, episodeTitle } from "@/lib/caseStudies";
 
 /** Scene three: the design system in one spread. Colour deals out like cards, the typeface is set at every weight and size, the shape language closes it. */
 export default function CaseSystem({
   content,
 }: Readonly<{ content: CaseStudyContent }>) {
+  const heading = (
+    <h2 data-reveal="title" className="case-heading">
+      {episodeTitle(content, "system")}
+    </h2>
+  );
+  if (content.plates)
+    return (
+      <section
+        id="system"
+        className="case-scene case-system"
+        aria-label="Design system"
+      >
+        {heading}
+        <ul className="case-plates">
+          {content.plates.map(({ src, alt }) => (
+            <li key={src} data-reveal="panel" className="case-plate">
+              <a href={src} target="_blank" rel="noopener noreferrer">
+                <Image
+                  src={src}
+                  alt={alt}
+                  width={2400}
+                  height={1600}
+                  sizes="min(100vw, 120svh)"
+                />
+                <span className="sr-only">Open full size in a new tab</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    );
   const { typeface, weights, glyphs, scale, shape } = content;
   return (
     <section
@@ -11,9 +44,7 @@ export default function CaseSystem({
       className="case-scene case-system"
       aria-label="Design system"
     >
-      <h2 data-reveal="title" className="case-heading">
-        {episodeTitle(content, "system")}
-      </h2>
+      {heading}
 
       <div className="system-pair">
         <div className="system-block">

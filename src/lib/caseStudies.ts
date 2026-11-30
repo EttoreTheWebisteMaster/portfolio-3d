@@ -23,6 +23,16 @@ export type CaseStudyContent = {
     src: string;
     alt: string;
   }[];
+} & (SystemSpread | SystemPlates);
+
+/** The design system drawn as finished boards, shown as they are. */
+type SystemPlates = {
+  plates: readonly { src: string; alt: string }[];
+};
+
+/** The design system set in type: colour, typeface, scale and shape. */
+type SystemSpread = {
+  plates?: undefined;
   /** Palette, in the order they are shown. `tone` picks the colour in the stylesheet; `hex` is the same colour, written out. */
   swatches: readonly {
     name: string;
@@ -50,7 +60,7 @@ export type CaseStudyContent = {
 export const episodeTitle = (content: CaseStudyContent, id: string) =>
   content.episodes.find(episode => episode.id === id)?.title ?? "";
 
-const pausa: CaseStudyContent = {
+const pausa: CaseStudyContent & SystemSpread = {
   statement:
     "Breaks fail when they feel like orders. Pausa lets a wheel choose, so there is nothing to decide. WHO guidelines (2020) advise limiting sedentary time, and any activity that replaces sitting helps.",
   role: "Solo: product, design & code",
@@ -357,10 +367,70 @@ const theRoaster: CaseStudyContent = {
   ],
 };
 
+const mrFruitman: CaseStudyContent = {
+  statement: "A street stall needs a face. So the logo is the vendor.",
+  role: "Illustrator",
+  stack: "Adobe Illustrator",
+  platform: "Digital, print & social",
+  status: "Delivered · October 2022",
+  episodes: [
+    {
+      id: "idea",
+      title: "The idea",
+      line: "The brief: cycling through the city with fruit skewers, in a 1920s mood.",
+    },
+    {
+      id: "system",
+      title: "Design system",
+      line: "Five plates: mascot, lockup, skewer, palette, process.",
+    },
+    {
+      id: "result",
+      title: "Final result",
+      line: "The trailer and the final logo.",
+    },
+  ],
+  gallery: [
+    {
+      kind: "video",
+      src: "/projects/mr-fruitman/trailer.mp4",
+      alt: "Mr Fruitman trailer",
+    },
+    {
+      kind: "image",
+      src: "/projects/mr-fruitman/case-study/photo-1.webp",
+      alt: "The final Mr Fruitman logo on sky blue",
+    },
+  ],
+  plates: [
+    {
+      src: "/projects/mr-fruitman/case-study/ds-1.webp",
+      alt: "Plate 1, the mascot: a 1920s rubber-hose street vendor in 9 layers, with his newsboy cap, pie-cut eyes, glove, braces and skewer labelled",
+    },
+    {
+      src: "/projects/mr-fruitman/case-study/ds-2.webp",
+      alt: "Plate 2, one mark five ways: primary, wordmark, emblem, small sizes from 200 px or 30 mm, and clear space equal to the disc radius",
+    },
+    {
+      src: "/projects/mr-fruitman/case-study/ds-3.webp",
+      alt: "Plate 3, the skewer: chocolate drizzle #613308, berry #D0134F and orange #F49719, sprinkles and the glove that holds it",
+    },
+    {
+      src: "/projects/mr-fruitman/case-study/ds-4.webp",
+      alt: "Plate 4, the palette: sky blue #86CEDF, sunny yellow #ECD070, ink #1D1D1B, warm white #FFFEF8, skin #F6C09F, chestnut #6A440F, berry #D0134F and chocolate #613308. Inter Bold supports the drawn lettering",
+    },
+    {
+      src: "/projects/mr-fruitman/case-study/ds-5.webp",
+      alt: "Plate 5, 17 versions from sketch to final. Steps: mood, concept, sketch, palette, digitise, font, refine, review and deliver, in Adobe Illustrator",
+    },
+  ],
+};
+
 const bySlug: Readonly<Record<string, CaseStudyContent>> = {
   pausa,
   feeling,
   "the-roaster": theRoaster,
+  "mr-fruitman": mrFruitman,
 };
 
 const TBA = "To be added";

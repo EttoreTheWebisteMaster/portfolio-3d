@@ -26,6 +26,9 @@ const IDLE = 120;
 /** The offset of a row from the middle, the short way round the loop. Two rows never loop: 02 would sit above 01. */
 const wrap = (d: number) => (N > 2 ? ((((d + N / 2) % N) + N) % N) - N / 2 : d);
 
+/** An even count has one row opposite the middle: the loop's seam sits half a slot past it, so it never rests there. */
+const MID = N % 2 || N < 3 ? 0 : 0.5;
+
 const rowAt = (x: number, y: number) => {
   const row = document
     .elementFromPoint(x, y)
@@ -54,11 +57,11 @@ export default function ProjectsIndex({ active, onPick }: Readonly<Props>) {
     if (!el) return;
     const side = window.matchMedia("(max-aspect-ratio: 1/1)").matches;
     el.querySelectorAll<HTMLElement>("li").forEach((li, i) => {
-      const d = wrap(i - pos.current.v);
+      const d = wrap(i - pos.current.v - MID) + MID;
       const far = Math.abs(d);
       const slot = side ? li.offsetWidth : li.offsetHeight;
       // A short loop folds within reach: a row is gone by the time it jumps ends.
-      const fold = N > 2 ? Math.min(1, (N / 2 - far) * 2) : 1;
+      const fold = N > 2 ? Math.min(1, (N / 2 - Math.abs(d - MID)) * 2) : 1;
       gsap.set(li, {
         x: side ? d * slot : 0,
         y: side ? 0 : d * slot,
@@ -194,7 +197,12 @@ export default function ProjectsIndex({ active, onPick }: Readonly<Props>) {
                 : 0;
           if (!dir) return;
           e.preventDefault();
-          onPick((active + dir + N) % N);
+          const to = (active + dir + N) % N;
+          onPick(to);
+          // Focus travels with the selection, so it never stays on a row that has turned out of sight.
+          list.current
+            ?.querySelector<HTMLElement>(`[data-row="${to}"]`)
+            ?.focus({ preventScroll: true });
         }}
       >
         {PROJECTS.map((p, i) => (
