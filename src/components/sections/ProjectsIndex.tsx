@@ -23,8 +23,8 @@ const STEP_GAP = 200;
 /** A pause this long between wheel events is a new gesture: the partial scroll is forgotten. */
 const IDLE = 120;
 
-/** The offset of a row from the middle, the short way round the loop. */
-const wrap = (d: number) => ((((d + N / 2) % N) + N) % N) - N / 2;
+/** The offset of a row from the middle, the short way round the loop. Two rows never loop: 02 would sit above 01. */
+const wrap = (d: number) => (N > 2 ? ((((d + N / 2) % N) + N) % N) - N / 2 : d);
 
 const rowAt = (x: number, y: number) => {
   const row = document
@@ -33,7 +33,7 @@ const rowAt = (x: number, y: number) => {
   return row ? Number(row.dataset.row) : null;
 };
 
-/** The programme: a drum that loops. The selected project always sits in the middle; scroll, swipe, the arrow keys or a click turn it. */
+/** The programme: a drum that loops from three projects up. The selected project always sits in the middle; scroll, swipe, the arrow keys or a click turn it. */
 export default function ProjectsIndex({ active, onPick }: Readonly<Props>) {
   const box = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLUListElement>(null);
@@ -57,10 +57,12 @@ export default function ProjectsIndex({ active, onPick }: Readonly<Props>) {
       const d = wrap(i - pos.current.v);
       const far = Math.abs(d);
       const slot = side ? li.offsetWidth : li.offsetHeight;
+      // A short loop folds within reach: a row is gone by the time it jumps ends.
+      const fold = N > 2 ? Math.min(1, (N / 2 - far) * 2) : 1;
       gsap.set(li, {
         x: side ? d * slot : 0,
         y: side ? 0 : d * slot,
-        autoAlpha: far > REACH ? 0 : 1 - far * 0.3,
+        autoAlpha: far > REACH ? 0 : (1 - far * 0.3) * fold,
         "--near": Math.max(0, 1 - far),
       });
     });

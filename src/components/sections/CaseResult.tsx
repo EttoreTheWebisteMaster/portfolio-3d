@@ -16,7 +16,11 @@ export default function CaseResult({
       <h2 data-reveal="title" className="case-heading">
         {episodeTitle(content, "result")}
       </h2>
-      <div data-reveal="media" className="case-poster">
+      <div
+        data-reveal="media"
+        className="case-poster"
+        data-count={content.gallery.length}
+      >
         {content.gallery.map(({ kind, src, alt }) => (
           <figure key={src} className="case-media">
             {kind === "video" ? (
@@ -26,7 +30,7 @@ export default function CaseResult({
                 src={src}
                 alt={alt}
                 fill
-                sizes="(max-width: 1023px) 100vw, 40vw"
+                sizes="(max-width: 1023px) 100vw, 50vw"
               />
             )}
           </figure>

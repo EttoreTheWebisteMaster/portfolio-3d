@@ -6,12 +6,13 @@ import { useEffect, useRef, useState } from "react";
 import MenuOverlay from "@/components/sections/MenuOverlay";
 import MenuButton from "@/components/ui/MenuButton";
 import { journey } from "@/lib/journey";
-import { PAGES } from "@/lib/pages";
+import { PAGES, pad } from "@/lib/pages";
+import { PROJECTS } from "@/lib/projects";
 import SoundToggle from "@/components/ui/SoundToggle";
 import Timecode from "@/components/ui/Timecode";
 
 const links = [
-  { href: "/projects", label: "Projects", count: "09" },
+  { href: "/projects", label: "Projects", count: pad(PROJECTS.length) },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ];

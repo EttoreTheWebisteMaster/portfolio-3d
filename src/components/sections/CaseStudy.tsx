@@ -29,7 +29,7 @@ export default function CaseStudy({
     ["Year", parts.length > 1 ? parts[parts.length - 1] : "—"],
   ] as const;
   return (
-    <article className="case">
+    <article className="case" data-project={slugOf(project.title)}>
       <header className="case-hero">
         <div className="case-backdrop" data-trailer>
           <TrailerVideo
@@ -93,6 +93,7 @@ export default function CaseStudy({
         <NextProject
           href={`/projects/${slugOf(next.title)}`}
           title={next.title}
+          image={next.image}
         />
       )}
       <CaseStudyMotion index={index} />

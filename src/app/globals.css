@@ -37,9 +37,7 @@
   --color-rob-body: #f29a26;
   --color-rob-metal: #bdb9ae;
   --color-paper-inset: #d6cdb0;
-  --color-felt-hi: #24584e;
   --color-felt: #173f38;
-  --color-felt-lo: #0f2b26;
   /* Not in tokens.json: the bundle hard-codes these for nav/logo resting states (see OPEN-ISSUES notes) */
   --color-nav: #9a9384;
   --color-nav-dim: #837c70;
@@ -57,6 +55,23 @@
   --color-pausa-panel: #faf7f0;
   /* Pausa's real app palette (case study design system): the accent blue, the two signals, the page and its text */
   --color-app-white: #ffffff;
+  --color-feeling-neon: #e01010;
+  --color-feeling-black: #000000;
+  --color-roaster-brand: #c10007;
+  --color-roaster-ink: #030712;
+  --color-roaster-field: #f3f4f6;
+  /* Type specimens: each project's own sizes, quoted in its case study design system. */
+  --specimen-11: 11px;
+  --specimen-12: 12px;
+  --specimen-13: 13px;
+  --specimen-14: 14px;
+  --specimen-16: 16px;
+  --specimen-18: 18px;
+  --specimen-20: 20px;
+  --specimen-24: 24px;
+  --specimen-36: 36px;
+  --specimen-48: 48px;
+  --specimen-52: 52px;
   --color-app-brand: #0058bc;
   --color-app-system: #007aff;
   --color-app-bg: #fdfcff;
@@ -3463,6 +3478,32 @@ html[data-scrub] .timecode .track::after {
   overflow: hidden;
 }
 @utility case-system {
+  [data-project="feeling"] & {
+    --font-system: var(--font-feeling-poster-src), sans-serif;
+    --font-system-reading: var(--font-feeling-reading-src), sans-serif;
+    --color-app-system: var(--color-feeling-neon);
+    /* Changa One has one weight: never fake the others. */
+    font-synthesis: none;
+    & .case-specimen > span:last-child,
+    & .weight-sample,
+    & .scale-sample:is([data-step="body"], [data-step="caption"]) {
+      font-family: var(--font-system-reading);
+    }
+    /* The store's buttons are square. */
+    & .shape-demo[data-kind="radius"]::before {
+      border-radius: 0;
+    }
+  }
+  [data-project="the-roaster"] & {
+    --color-app-system: var(--color-roaster-brand);
+    & .shape-demo[data-kind="radius"]::before {
+      border-radius: var(--space-2);
+    }
+    /* The app is flat. */
+    & .shape-demo[data-kind="shadow"]::before {
+      box-shadow: none;
+    }
+  }
   overflow: hidden;
   align-content: start;
 }
@@ -3565,7 +3606,13 @@ html[data-scrub] .timecode .track::after {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     grid-template-areas: "a a b" "a a c";
   }
+  /* Four: the brand colour large, the type beside it, the two surfaces under the type. */
+  &[data-count="4"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-areas: "a a b b" "a a c d";
+  }
   &[data-count="3"],
+  &[data-count="4"],
   &[data-count="5"],
   &[data-count="6"] {
     & > :nth-child(1) {
@@ -3642,6 +3689,39 @@ html[data-scrub] .timecode .track::after {
   &[data-tone="ink"] {
     background: var(--color-app-ink);
     color: var(--color-app-white);
+  }
+  &[data-tone="neon"] {
+    background: var(--color-feeling-neon);
+    color: var(--color-app-white);
+  }
+  /* Black on the dark page needs an edge. */
+  &[data-tone="black"] {
+    background: var(--color-feeling-black);
+    color: var(--color-app-white);
+    box-shadow: inset 0 0 0 1px var(--text-tertiary);
+  }
+  &[data-tone="roast"] {
+    background: var(--color-roaster-brand);
+    color: var(--color-app-white);
+  }
+  /* Near-black on the dark page needs an edge. */
+  &[data-tone="stage"] {
+    background: var(--color-roaster-ink);
+    color: var(--color-app-white);
+    box-shadow: inset 0 0 0 1px var(--text-tertiary);
+  }
+  &[data-tone="field"] {
+    background: var(--color-roaster-field);
+    color: var(--color-roaster-ink);
+  }
+  /* On the saturated colours a faded value falls under 4.5:1. */
+  &:is([data-tone="neon"], [data-tone="brand"], [data-tone="roast"])
+    .swatch-hex {
+    opacity: 1;
+  }
+  &[data-tone="white"] {
+    background: var(--color-app-white);
+    color: var(--color-feeling-black);
   }
 }
 @utility swatch-label {
@@ -3825,21 +3905,54 @@ html[data-scrub] .timecode .track::after {
   color: var(--color-cream);
   line-height: 1.2;
   &[data-step="record"] {
-    font-size: min(52px, 11vw);
+    font-size: min(var(--specimen-52), 11vw);
     font-weight: 700;
     letter-spacing: -0.02em;
   }
   &[data-step="title"] {
-    font-size: 20px;
+    font-size: var(--specimen-20);
     font-weight: 600;
   }
+  &[data-step="heading"] {
+    font-size: var(--specimen-24);
+  }
+  [data-project="feeling"] & {
+    &[data-step="record"] {
+      font-size: min(var(--specimen-48), 11vw);
+    }
+    &[data-step="title"] {
+      font-size: var(--specimen-36);
+    }
+    &[data-step="body"] {
+      font-size: var(--specimen-14);
+    }
+    &[data-step="caption"] {
+      font-size: var(--specimen-12);
+    }
+  }
   &[data-step="body"] {
-    font-size: 13px;
+    font-size: var(--specimen-13);
     font-weight: 400;
   }
   &[data-step="caption"] {
-    font-size: 11px;
+    font-size: var(--specimen-11);
     font-weight: 400;
+  }
+  [data-project="the-roaster"] & {
+    &[data-step="record"] {
+      font-size: var(--specimen-20);
+      font-weight: 600;
+    }
+    &[data-step="title"] {
+      font-size: var(--specimen-18);
+      font-weight: 700;
+    }
+    &[data-step="body"] {
+      font-size: var(--specimen-16);
+    }
+    &[data-step="caption"] {
+      font-size: var(--specimen-14);
+    }
   }
 }
 @utility case-shape {
@@ -4012,6 +4125,126 @@ html[data-scrub] .timecode .track::after {
       grid-area: 14 / 1 / 20 / 13;
     }
   }
+  /* Six pieces: as above, with one wide piece beside the tall one. */
+  [data-count="6"] > & {
+    &:nth-child(5) {
+      grid-area: 7 / 4 / 13 / 7;
+    }
+    &:nth-child(6) {
+      grid-area: 13 / 1 / 16 / 7;
+    }
+    @media (min-width: 1024px) {
+      &:nth-child(5) {
+        grid-area: 7 / 5 / 14 / 13;
+      }
+      &:nth-child(6) {
+        grid-area: 14 / 1 / 20 / 13;
+      }
+    }
+  }
+  [data-project="the-roaster"] & {
+    /* On a phone the tall tile follows the front screen, not the empty left half. */
+    @media (max-width: 1023px) {
+      &:nth-child(5) > img {
+        object-position: 82%;
+      }
+    }
+    /* The four-screen board is shown whole, on its own paper. */
+    &:nth-child(6) {
+      background: var(--color-roaster-field);
+      & > img {
+        object-fit: contain;
+      }
+    }
+  }
+  /* Twelve pieces in rows of three on desktop: four or five are on screen at once. */
+  [data-count="12"] > & {
+    &:nth-child(1) {
+      grid-area: 1 / 1 / 4 / 7;
+    }
+    &:nth-child(2) {
+      grid-area: 4 / 1 / 7 / 4;
+    }
+    &:nth-child(3) {
+      grid-area: 4 / 4 / 7 / 7;
+    }
+    &:nth-child(4) {
+      grid-area: 7 / 1 / 10 / 4;
+    }
+    &:nth-child(5) {
+      grid-area: 10 / 1 / 13 / 7;
+    }
+    &:nth-child(6) {
+      grid-area: 7 / 4 / 10 / 7;
+    }
+    &:nth-child(7) {
+      grid-area: 13 / 1 / 16 / 7;
+    }
+    &:nth-child(8) {
+      grid-area: 16 / 1 / 19 / 4;
+    }
+    &:nth-child(9) {
+      grid-area: 16 / 4 / 19 / 7;
+    }
+    &:nth-child(10) {
+      grid-area: 19 / 1 / 22 / 7;
+    }
+    &:nth-child(11) {
+      grid-area: 22 / 1 / 25 / 3;
+    }
+    &:nth-child(12) {
+      grid-area: 22 / 3 / 25 / 7;
+    }
+    /* The Neon tee card keeps its title when the tile is narrower than the picture. */
+    &:nth-child(6) > img {
+      object-position: left;
+    }
+    /* The wide board keeps its titles on a narrow screen. */
+    @media (max-width: 1023px) {
+      &:nth-child(10) {
+        align-self: center;
+        aspect-ratio: 7 / 3;
+      }
+    }
+    @media (min-width: 1024px) {
+      &:nth-child(1) {
+        grid-area: 1 / 1 / 6 / 7;
+      }
+      &:nth-child(2) {
+        grid-area: 1 / 7 / 6 / 10;
+      }
+      &:nth-child(3) {
+        grid-area: 1 / 10 / 6 / 13;
+      }
+      &:nth-child(4) {
+        grid-area: 6 / 1 / 11 / 4;
+      }
+      &:nth-child(5) {
+        grid-area: 6 / 4 / 11 / 10;
+      }
+      &:nth-child(6) {
+        grid-area: 6 / 10 / 11 / 13;
+      }
+      &:nth-child(7) {
+        grid-area: 11 / 1 / 16 / 7;
+      }
+      &:nth-child(8) {
+        grid-area: 11 / 7 / 16 / 10;
+      }
+      &:nth-child(9) {
+        grid-area: 11 / 10 / 16 / 13;
+      }
+      &:nth-child(10) {
+        grid-area: 16 / 1 / 20 / 8;
+      }
+      &:nth-child(11) {
+        grid-area: 16 / 8 / 20 / 10;
+      }
+      &:nth-child(12) {
+        grid-area: 16 / 10 / 20 / 13;
+      }
+    }
+  }
 }
 @utility case-more {
   align-content: center;
@@ -4038,35 +4271,13 @@ html[data-scrub] .timecode .track::after {
   }
 }
 @utility more-card-still {
+  position: relative;
+  overflow: hidden;
   aspect-ratio: 16 / 9;
-  background: linear-gradient(160deg, var(--color-smoke), var(--color-night));
-  &[data-tone="0"] {
-    background: linear-gradient(
-      160deg,
-      var(--color-red-deep),
-      var(--color-night)
-    );
-  }
-  &[data-tone="1"] {
-    background: linear-gradient(
-      160deg,
-      var(--color-felt-hi),
-      var(--color-felt-lo)
-    );
-  }
-  &[data-tone="2"] {
-    background: linear-gradient(
-      160deg,
-      var(--color-gold-lo),
-      var(--color-night)
-    );
-  }
-  &[data-tone="3"] {
-    background: linear-gradient(
-      160deg,
-      var(--color-grade-teal),
-      var(--color-night)
-    );
+  border-radius: var(--space-1);
+  background: var(--color-night);
+  & > img {
+    object-fit: cover;
   }
 }
 @utility more-card-title {
@@ -4100,6 +4311,13 @@ html[data-scrub] .timecode .track::after {
   align-items: flex-start;
   gap: var(--space-4);
   padding-top: var(--space-6);
+  /* The next project's thumbnail, dimmed and melting into the page on every side: the title stays on the dark. */
+  & > .case-next-still {
+    z-index: -1;
+    object-fit: cover;
+    opacity: 0.35;
+    mask-image: radial-gradient(60% 50% at 65% 50%, black 30%, transparent);
+  }
 }
 
 /* Link jump across pages: a dark veil covers the skipped pages while the cut happens underneath. It never reaches full black. */
