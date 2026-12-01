@@ -15,7 +15,9 @@ import {
 import { view } from "@/lib/projects";
 
 /** The trailer is blurry for this long before it cuts to its still, in seconds after the landing. */
-const SWAP_AT = 3;
+const SWAP_AT = 5;
+/** A film with no picture this long after the landing is covered by the still, so the hero is never left black, until it plays. */
+const PATIENCE = 1;
 /** The scroll scenes are built this many seconds after the landing, once the hero's entrance is under way. */
 const SCENES_AT = 1.2;
 /** The footage melts into its still over this many seconds. */
@@ -84,6 +86,29 @@ export default function CaseStudyMotion({
       // The scroll scenes below the hero are set up once the landing has settled, never in the middle of the dive.
       let scenes = () => {};
       let later = 0;
+      let patience = 0;
+      const swap = (delay: number) => {
+        cut = gsap.to(poster, {
+          opacity: 1,
+          duration: SWAP_FADE,
+          ease: "sine.inOut",
+          delay,
+          onComplete: () => {
+            video.dataset.parked = "";
+            video.pause();
+          },
+        });
+      };
+      // The film came after all: the still lifts and the film gets its full time.
+      const resume = () => {
+        cut?.kill();
+        cut = gsap.to(poster, {
+          opacity: 0,
+          duration: SWAP_FADE,
+          ease: "sine.inOut",
+          onComplete: () => swap(SWAP_AT),
+        });
+      };
       const stopWait = whenLanded(() => {
         later = window.setTimeout(() => {
           if (scroller) scenes = scrollScenes(scroller);
@@ -92,20 +117,23 @@ export default function CaseStudyMotion({
         blur.play();
         soften.play();
         enter.play();
-        if (poster && video)
+        if (!poster || !video) return;
+        swap(SWAP_AT);
+        patience = window.setTimeout(() => {
+          if (video.dataset.pending === undefined) return;
+          cut?.kill();
           cut = gsap.to(poster, {
             opacity: 1,
             duration: SWAP_FADE,
             ease: "sine.inOut",
-            delay: begin + SWAP_AT,
-            onComplete: () => {
-              video.dataset.parked = "";
-              video.pause();
-            },
           });
+          video.addEventListener("playing", resume, { once: true });
+        }, PATIENCE * 1000);
       });
       return () => {
         window.clearTimeout(later);
+        window.clearTimeout(patience);
+        video?.removeEventListener("playing", resume);
         stopWait();
         cut?.kill();
         scenes();

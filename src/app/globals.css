@@ -3415,6 +3415,13 @@ html[data-scrub] .timecode .track::after {
     /* Hides the soft edges the blur leaves. */
     scale: 1.06;
   }
+  /* A film still loading is not shown; it comes up when its first frame plays. */
+  & video {
+    transition: opacity 400ms linear;
+  }
+  & video[data-pending] {
+    opacity: 0;
+  }
   /* The project's still sits over the footage with the same grade, and fades in once the footage is soft. */
   & .case-still {
     opacity: 0;
@@ -4463,7 +4470,7 @@ html[data-scrub] .timecode .track::after {
 @utility case-overlay {
   position: fixed;
   inset: 0;
-  z-index: 9;
+  z-index: 8;
   background: var(--bg-base);
   /* Opened from the programme, the overlay mounts under the dive and stays unseen until it lands. */
   html[data-dive] & {

@@ -22,6 +22,7 @@ import { PROJECTS, view } from "@/lib/projects";
 import { subscribeMuted, volumeGain } from "@/lib/sound";
 
 import { dustTexture } from "./HeroLight";
+import { useTruePicture } from "./useTruePicture";
 import { warm } from "./Warmup";
 import { cinemaFade } from "./walkPose";
 
@@ -48,6 +49,11 @@ function trailer() {
 function followMute(video: HTMLVideoElement) {
   const sync = () => {
     const v = Math.min(volumeGain(), 1);
+    // While the case study has the film it fades the sound away: here it can still be muted, never brought back.
+    if (caseState.film) {
+      if (v === 0) video.muted = true;
+      return;
+    }
     video.muted = v === 0;
     video.volume = v;
   };
@@ -134,6 +140,8 @@ export default function ProjectsScreen({
     return tex;
   }, []);
   useEffect(() => () => dark.dispose(), [dark]);
+  const opened = useRef(0);
+  const prime = useTruePicture(mesh, opened, roundCorners);
   useEffect(() => {
     warm.film = compile => {
       const material = mat.current;
@@ -143,6 +151,7 @@ export default function ProjectsScreen({
       material.needsUpdate = true;
       // The program is requested synchronously, so the map can go straight back.
       const done = compile();
+      prime(picture);
       material.map = was;
       material.needsUpdate = true;
       return done;
@@ -150,7 +159,7 @@ export default function ProjectsScreen({
     return () => {
       warm.film = null;
     };
-  }, [picture]);
+  }, [picture, prime]);
   const shown = useRef(0);
   const glow = useMemo(() => dustTexture(), []);
   useMemo(() => RectAreaLightUniformsLib.init(), []);
@@ -177,8 +186,10 @@ export default function ProjectsScreen({
 
   useFrame(({ size, clock }) => {
     const video = view.video;
+    // While the case study has the film, its playback is the case study's.
+    const mine = !caseState.film;
     // The panel picked another trailer: start it from the top.
-    if (shown.current !== view.index) {
+    if (mine && shown.current !== view.index) {
       shown.current = view.index;
       if (video) {
         const src = PROJECTS[view.index].trailer;
@@ -191,13 +202,14 @@ export default function ProjectsScreen({
     }
     const draw = ease(seg(progress.current, BEAT.line));
     const open = ease(seg(progress.current, BEAT.picture));
+    opened.current = open;
     // The trailer rolls once the picture is opening, and rewinds when we leave.
-    if (video) {
+    if (video && mine) {
       // Past Projects (About, Contact) the picture is gone, so the trailer stops and rewinds with it.
       const here = journey.current < 1.5;
       if (open > 0.05 && here) {
-        // The dive has reached the screen (and until the camera is back out): the trailer holds its frame, then rolls on from it.
-        if (caseState.held) {
+        // A case study with its own film is over the screen: this one waits.
+        if (caseState.shown) {
           if (!video.paused) video.pause();
         } else if (video.paused && !video.ended)
           void video.play().catch(() => {
@@ -221,8 +233,13 @@ export default function ProjectsScreen({
     const y = CAM_END[1] + (1 - (cy / size.height) * 2) * halfH;
     const z = CAM_END[2] - SCREEN_DIST;
     Object.assign(view.screen, { x, y, z, w, h });
-    // The film takes the screen the moment it has a picture to show.
-    const film = video && video.readyState >= 2 ? picture : dark;
+    // The film takes the screen the moment it has a picture to show, and keeps it: the next trailer cuts in from the last frame, not from black.
+    // A trailer that failed to load shows the dark, never the last project's picture.
+    const film =
+      !video?.error &&
+      (mat.current?.map === picture || (video && video.readyState >= 2))
+        ? picture
+        : dark;
     if (mat.current && mat.current.map !== film) {
       mat.current.map = film;
       // The video's sRGB decode is built into the shader, so a swapped map needs a new program or the picture washes out.

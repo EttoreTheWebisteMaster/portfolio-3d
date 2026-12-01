@@ -322,7 +322,10 @@ function Crowd({
     );
     front.scene = scene;
     front.camera = camera;
-    front.carry = on => bodies.forEach(m => m.layers.set(on ? FRONT_LAYER : 0));
+    front.carry = on => {
+      front.carried = on;
+      bodies.forEach(m => m.layers.set(on ? FRONT_LAYER : 0));
+    };
     return () => {
       front.carry(false);
       front.carry = () => {};

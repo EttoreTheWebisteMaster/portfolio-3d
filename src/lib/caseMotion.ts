@@ -17,8 +17,8 @@ export const caseState = {
   closing: false,
   /** The overlay is on the screen. */
   shown: false,
-  /** The programme's trailer is held on its last frame: the dive has nearly reached the screen, and it stays held until the camera is back out. */
-  held: false,
+  /** The case study is showing the programme's own video: the Projects screen leaves its playback alone. */
+  film: false,
   /** The dive is still flying: the overlay is mounted under it, unseen, and lands when it ends. */
   diving: false,
   /** It was opened from the programme, so the entry before it is Projects: closing steps back to it instead of piling up history. */
@@ -44,9 +44,6 @@ export const BLUR_AT_LANDING = CASE_BLUR / 2;
 /** Projects → case study: the screen stays sharp until `BLUR_SPAN` before the landing, then softens towards the landing. */
 export const diveBlur = (v: number) =>
   BLUR_AT_LANDING * seg(v, [1 - BLUR_SPAN / DIVE_SECONDS, 1]);
-
-/** The trailer keeps rolling through the dive and stops here (how far the camera has flown), just before the overlay dissolves in. */
-const HOLD_AT = 0.85;
 
 const RUN = 0.4;
 /** The dive from Projects to the screen: one speed all the way. */
@@ -96,9 +93,8 @@ export function abandonDive() {
 let opening = false;
 
 /**
- * Projects → case study: the camera flies into the screen at one speed, blurring as it goes, and the trailer stops
- * where it was. `go` fires on the click, so the route loads and the overlay mounts (unseen) under the dive; the overlay
- * dissolves in over the last of it, lands out of that blur, and the trailer carries on.
+ * Projects → case study: the camera flies into the screen at one speed, blurring as it goes, and the trailer plays on. `go` fires on the click, so the route loads and the overlay mounts (unseen) under the dive; the overlay
+ * dissolves in over the last of it and lands out of that blur.
  */
 export function openCaseStudy(go: () => void) {
   if (opening || caseState.open) return;
@@ -117,7 +113,6 @@ export function openCaseStudy(go: () => void) {
     }, 8000);
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     opening = false;
-    caseState.held = true;
     go();
     guard();
     return;
@@ -127,30 +122,13 @@ export function openCaseStudy(go: () => void) {
   document.documentElement.dataset.dive = "";
   go();
   guard();
-  const done = () => {
-    opening = false;
-  };
   // The dive starts on the click; the interface fades out under it.
   gsap.to(diveState, {
     v: 1,
     duration: DIVE_SECONDS,
     ease: dive,
-    // The footage plays on into the blur, then stops.
-    onUpdate: () => {
-      // Held only once the case study is there to take over: while the route is still loading, the footage keeps rolling.
-      if (diveState.v >= HOLD_AT && caseState.shown) caseState.held = true;
-    },
     onComplete: () => {
-      done();
-      // The route came after the dive: the hand-over is now, and the trailer stops with it.
-      if (!caseState.shown) {
-        const wait = () => {
-          if (caseState.open && !caseState.shown) return;
-          if (caseState.open) caseState.held = true;
-          gsap.ticker.remove(wait);
-        };
-        gsap.ticker.add(wait);
-      }
+      opening = false;
     },
   });
 }
@@ -167,8 +145,7 @@ export function retreatFromCase(done?: () => void) {
     ease: dive,
     overwrite: true,
     onComplete: () => {
-      // Only now do the text and bars come back, and the trailer rolls on from where it stopped.
-      caseState.held = false;
+      // Only now do the text and bars come back.
       diveState.out = false;
       hush(false);
       done?.();

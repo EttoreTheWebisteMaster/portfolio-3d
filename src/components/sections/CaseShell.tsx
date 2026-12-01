@@ -18,6 +18,9 @@ import { ease, seg } from "@/lib/journey";
 
 let shells = 0;
 
+/** The shortest dissolve into the case study, in seconds. */
+const LATE_FADE = 0.15;
+
 /** What leaves first when the case study closes: all its text and its X. */
 const LEAVING =
   ".case-scene, .case-copy, .case-chapters, .case-next, .case-close";
@@ -35,6 +38,21 @@ export default function CaseShell({
   const router = useRouter();
   const root = useRef<HTMLDivElement>(null);
   const scroll = useRef<HTMLDivElement>(null);
+  /** The move into another case study, while it plays. */
+  const onward = useRef<gsap.core.Timeline | null>(null);
+  /** False for a visitor who asked for less motion. */
+  const moves = useRef(false);
+
+  useEffect(() => {
+    const mm = gsap.matchMedia();
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      moves.current = true;
+      return () => {
+        moves.current = false;
+      };
+    });
+    return () => mm.revert();
+  }, []);
 
   useEffect(() => {
     shells++;
@@ -52,14 +70,21 @@ export default function CaseShell({
     gsap.set(root.current?.querySelectorAll(LEAVING) ?? [], {
       clearProps: "opacity",
     });
-    gsap.set(scroll.current, { clearProps: "scale" });
+    gsap.set(scroll.current, { clearProps: "scale,opacity" });
 
     // Opened from the programme, the overlay mounts while the dive is still flying and stays unseen under it: it dissolves in
     // over the last of the dive, which has by then framed the screen exactly as the footage lands, and then it is the picture.
     if (caseState.diving) gsap.set(root.current, { opacity: 0 });
+    // A route that arrives late in the dive (or after it) still dissolves in, never pops.
+    const mounted = performance.now();
     const fade = () => {
-      gsap.set(root.current, { opacity: seg(diveState.v, [0.88, 1]) });
-      if (diveState.v >= 1) land();
+      const age = (performance.now() - mounted) / 1000;
+      const opacity = Math.min(
+        seg(diveState.v, [0.88, 1]),
+        seg(age, [0, LATE_FADE])
+      );
+      gsap.set(root.current, { opacity });
+      if (opacity >= 1) land();
     };
     if (caseState.diving) gsap.ticker.add(fade);
     // The programme behind stays away until the case study has closed.
@@ -77,6 +102,7 @@ export default function CaseShell({
     const leave = (after?: () => void) => {
       // Mid-dive the overlay is not on the screen yet: nothing to close.
       if (caseState.closing || caseState.diving) return;
+      onward.current?.kill();
       caseState.closing = true;
       caseState.after = after ?? null;
       const finish = () => {
@@ -87,7 +113,6 @@ export default function CaseShell({
       if (reduced.matches) {
         gsap.set(root.current, { visibility: "hidden" });
         diveState.v = 0;
-        caseState.held = false;
         hush(false);
         toProjects();
         return;
@@ -125,6 +150,8 @@ export default function CaseShell({
     window.addEventListener("keydown", onKey);
 
     return () => {
+      // Back during the move to another case study must not open it afterwards.
+      onward.current?.kill();
       window.removeEventListener("keydown", onKey);
       gsap.ticker.remove(fade);
       stopWait();
@@ -147,9 +174,30 @@ export default function CaseShell({
     };
   }, [router]);
 
+  // One case study into another: this one fades to the page's dark first, so the next one's entrance is not a cut.
+  const toCase = (e: React.MouseEvent) => {
+    const link = (e.target as Element).closest('a[href^="/projects/"]');
+    const href = link?.getAttribute("href");
+    // A link into a new tab (the full-size design plates) or a download is left to the browser.
+    if (!href || link?.matches("[target], [download]") || !moves.current)
+      return;
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
+      return;
+    e.preventDefault();
+    if (caseState.closing) return;
+    onward.current?.kill();
+    onward.current = gsap
+      .timeline()
+      .to(scroll.current, { opacity: 0, duration: LEAVE, ease: "none" })
+      .call(() => router.replace(href, { scroll: false }))
+      // Still here seconds later: the other case study never came, so this one is shown again.
+      .to(scroll.current, { opacity: 1, duration: LEAVE, ease: "none" }, "+=8");
+  };
+
   return (
     <div
       ref={root}
+      onClickCapture={toCase}
       className="case-overlay"
       role="dialog"
       aria-modal="true"

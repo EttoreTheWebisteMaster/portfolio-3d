@@ -72,6 +72,8 @@ function Draw({
   const fx = useRef<Rig | null>(null);
   const on = useRef(false);
   const lost = useRef(false);
+  /** The crowd went back to the main canvas last frame: this one's picture can go now. */
+  const leaving = useRef(false);
   /** Bumped when a lost context comes back: its reflections and render targets are gone, so both are built again. */
   const [epoch, setEpoch] = useState(0);
 
@@ -146,6 +148,12 @@ function Draw({
   }, [size]);
 
   useFrame((_, dt) => {
+    // One frame late: the main canvas has already drawn this frame without them, so clearing at once blinks the crowd.
+    if (leaving.current) {
+      leaving.current = false;
+      gl.clear();
+      shown.current?.setAttribute("data-on", "false");
+    }
     const scene = front.scene;
     const main = front.camera;
     const want =
@@ -156,9 +164,11 @@ function Draw({
     if (want !== on.current) {
       on.current = want;
       front.carry(want);
-      if (scene && want) lights(scene);
-      if (!want) gl.clear();
-      shown.current?.setAttribute("data-on", String(want));
+      leaving.current = !want;
+      if (want) {
+        if (scene) lights(scene);
+        shown.current?.setAttribute("data-on", "true");
+      }
     }
     const rig = fx.current;
     if (!want || !rig || !scene || !(main instanceof THREE.PerspectiveCamera))

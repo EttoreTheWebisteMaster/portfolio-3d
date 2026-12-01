@@ -22,10 +22,11 @@ const browser = await chromium.launch({
     "--ignore-gpu-blocklist",
   ],
 });
-const open = async path => {
+const open = async (path, init) => {
   const page = await browser.newPage({
     viewport: { width: 1440, height: 900 },
   });
+  if (init) await page.addInitScript(init);
   const errors = [];
   page.on("pageerror", e => errors.push(e.message));
   page.on("console", m => m.type() === "error" && errors.push(m.text()));
@@ -168,7 +169,15 @@ try {
     "/ → /projects → /contact (skips a page)"
   );
   // A case study opened from the programme and closed again leaves no extra history: Back goes where the visitor came from.
-  const { page: c, errors: caseErrors } = await open("/projects");
+  const { page: c, errors: caseErrors } = await open("/projects", () => {
+    // Remember the programme's video, the first one the page creates.
+    const make = document.createElement.bind(document);
+    document.createElement = (tag, options) => {
+      const el = make(tag, options);
+      if (tag === "video") window.__film ??= el;
+      return el;
+    };
+  });
   await c.getByRole("button", { name: /view the case study/i }).click();
   await c.waitForFunction(
     () => location.pathname.startsWith("/projects/"),
@@ -178,6 +187,12 @@ try {
     }
   );
   await c.waitForTimeout(4000);
+  check(
+    await c.evaluate(
+      () => document.querySelector(".case-overlay video") === window.__film
+    ),
+    "case study carries on the programme's own video"
+  );
   await c.getByRole("button", { name: /close case study/i }).click();
   check(
     await c
@@ -198,6 +213,17 @@ try {
   );
   check(caseErrors.length === 0, "case study: no console errors");
   await c.close();
+  const direct = await browser.newPage();
+  await direct.goto(base + "/projects/pausa");
+  await direct.locator(".case-overlay").waitFor({ timeout: 60000 });
+  check(
+    await direct.evaluate(() => {
+      const z = s => Number(getComputedStyle(document.querySelector(s)).zIndex);
+      return z(".loader") > z(".case-overlay");
+    }),
+    "direct load of a case study: the loader is on top"
+  );
+  await direct.close();
   await page.close();
 } finally {
   await browser.close();
