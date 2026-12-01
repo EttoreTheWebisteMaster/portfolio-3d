@@ -80,8 +80,10 @@ export default function ProjectsPanel() {
       const t = Math.min(video.currentTime, length);
       // A finished trailer stays on its last frame for a moment, so there is time to open its case study.
       const hold = video.loop ? 0 : HOLD_SECONDS;
-      held.current = video.ended ? held.current + ms / 1000 : 0;
-      if (video.ended && held.current >= hold) {
+      // A trailer that failed to load counts as finished, so the programme never freezes on it.
+      const over = video.ended || !!video.error;
+      held.current = over ? held.current + ms / 1000 : 0;
+      if (over && held.current >= hold) {
         show(next);
         return;
       }

@@ -65,6 +65,9 @@
   --color-infn-danger: #de2335;
   --color-infn-warning: #ffc107;
   --color-infn-accent: #4ea8c8;
+  --color-exz-blue: #3876e8;
+  --color-exz-violet: #600bdf;
+  --color-exz-cyan: #43a5e8;
   /* Type specimens: each project's own sizes, quoted in its case study design system. */
   --specimen-11: 11px;
   --specimen-12: 12px;
@@ -75,6 +78,7 @@
   --specimen-20: 20px;
   --specimen-24: 24px;
   --specimen-36: 36px;
+  --specimen-45: 45px;
   --specimen-48: 48px;
   --specimen-52: 52px;
   --color-app-brand: #0058bc;
@@ -3523,6 +3527,21 @@ html[data-scrub] .timecode .track::after {
       background: color-mix(in srgb, var(--color-app-system) 65%, transparent);
     }
   }
+  [data-project="external-zone"] & {
+    --font-system: var(--font-infn-src), sans-serif;
+    --color-app-system: var(--color-exz-blue);
+    /* The outline button. */
+    & .shape-demo[data-kind="radius"]::before {
+      inset: 32% 16%;
+      border: 2px solid var(--color-app-white);
+      border-radius: var(--space-1);
+      background: transparent;
+    }
+    /* Motion, not elevation: no shadow. */
+    & .shape-demo[data-kind="shadow"]::before {
+      box-shadow: none;
+    }
+  }
   [data-project="the-roaster"] & {
     --color-app-system: var(--color-roaster-brand);
     & .shape-demo[data-kind="radius"]::before {
@@ -3769,6 +3788,22 @@ html[data-scrub] .timecode .track::after {
   [data-project="infn-data-cloud"] & .swatch-hex {
     opacity: 1;
   }
+  /* Black text on the blues: white falls under 4.5:1. */
+  &[data-tone="exz-blue"] {
+    background: var(--color-exz-blue);
+    color: var(--color-feeling-black);
+  }
+  &[data-tone="exz-violet"] {
+    background: var(--color-exz-violet);
+    color: var(--color-app-white);
+  }
+  &[data-tone="exz-cyan"] {
+    background: var(--color-exz-cyan);
+    color: var(--color-feeling-black);
+  }
+  [data-project="external-zone"] & .swatch-hex {
+    opacity: 1;
+  }
   &[data-tone="white"] {
     background: var(--color-app-white);
     color: var(--color-feeling-black);
@@ -3942,7 +3977,7 @@ html[data-scrub] .timecode .track::after {
 /* Every character of the face as an outline that slides sideways with the scroll. */
 @utility system-glyphs {
   /* Roboto's overlapping contours show through an outline: a faint fill instead. */
-  [data-project="infn-data-cloud"] & {
+  :is([data-project="infn-data-cloud"], [data-project="external-zone"]) & {
     -webkit-text-stroke: 0;
     color: color-mix(in srgb, var(--color-cream) 14%, transparent);
   }
@@ -4037,6 +4072,14 @@ html[data-scrub] .timecode .track::after {
     }
     &[data-step="caption"] {
       font-size: var(--specimen-14);
+    }
+  }
+  [data-project="external-zone"] & {
+    &[data-step="record"] {
+      font-size: var(--specimen-45);
+    }
+    &[data-step="body"] {
+      font-size: var(--specimen-18);
     }
   }
   [data-project="the-roaster"] & {
@@ -4163,8 +4206,9 @@ html[data-scrub] .timecode .track::after {
   grid-template-columns: repeat(6, minmax(0, 1fr));
   grid-auto-rows: 13vw;
   gap: var(--space-3);
-  /* Two pieces set their own height. */
-  &[data-count="2"] {
+  /* Whole 16:9 boards, like two pieces, set their own height. */
+  &[data-count="2"],
+  [data-project="external-zone"] & {
     grid-auto-rows: auto;
   }
   @media (min-width: 1024px) {
@@ -4275,6 +4319,18 @@ html[data-scrub] .timecode .track::after {
       & > img {
         object-fit: contain;
         object-position: center;
+      }
+    }
+  }
+  [data-project="external-zone"] & {
+    /* Every piece is a 16:9 board with type to the edges: whole, the trailer across and the stills in pairs. */
+    &:nth-child(n) {
+      grid-area: auto / 1 / auto / -1;
+      aspect-ratio: 16 / 9;
+    }
+    @media (min-width: 1024px) {
+      &:nth-child(n + 2) {
+        grid-area: auto / span 6;
       }
     }
   }
