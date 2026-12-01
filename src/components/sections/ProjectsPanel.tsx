@@ -13,6 +13,9 @@ import { journey } from "@/lib/journey";
 import { PROJECTS, slugOf, TRAILER_SECONDS, view } from "@/lib/projects";
 import { pad } from "@/lib/pages";
 
+/** Seconds a finished trailer holds before the next one; the Next countdown includes them. */
+const HOLD_SECONDS = 3;
+
 /** Right column of Projects: what is on the screen, the way into it, and the index. */
 export default function ProjectsPanel() {
   // Coming back from a case study, the project that was opened is the one on the screen.
@@ -29,12 +32,15 @@ export default function ProjectsPanel() {
 
   // Only a project the visitor picked is announced; the timer's own changes are not.
   const [announce, setAnnounce] = useState(false);
+  // Seconds the finished trailer has been held on its last frame.
+  const held = useRef(0);
   const first = useRef(true);
 
   const show = (i: number, byVisitor = false) => {
     setAnnounce(byVisitor);
     // Cut to the new trailer now, so the clock below never reads the old one's end.
     view.index = i;
+    held.current = 0;
     if (view.video) view.video.currentTime = 0;
     setActive(i);
   };
@@ -57,10 +63,11 @@ export default function ProjectsPanel() {
 
   // The Next timer is the trailer's own clock: the underline fills as the video plays, and the next one starts when it ends.
   useEffect(() => {
-    const tick = () => {
+    const tick = (_: number, ms: number) => {
       // A case study is open over this page: the clock holds, and the programme lands on the project it opened.
       if (caseState.open) {
         if (view.index !== active) show(view.index);
+        held.current = 0;
         return;
       }
       const video = view.video;
@@ -71,13 +78,18 @@ export default function ProjectsPanel() {
           ? video.duration
           : TRAILER_SECONDS;
       const t = Math.min(video.currentTime, length);
-      if (video.ended && !video.loop) {
+      // A finished trailer stays on its last frame for a moment, so there is time to open its case study.
+      const hold = video.loop ? 0 : HOLD_SECONDS;
+      held.current = video.ended ? held.current + ms / 1000 : 0;
+      if (video.ended && held.current >= hold) {
         show(next);
         return;
       }
-      timer.current?.style.setProperty("--p", String(t / length));
+      const total = length + hold;
+      const done = Math.min(t + held.current, total);
+      timer.current?.style.setProperty("--p", String(done / total));
       if (seconds.current)
-        seconds.current.textContent = `${pad(Math.ceil(length - t))}s`;
+        seconds.current.textContent = `${pad(Math.ceil(total - done))}s`;
     };
     gsap.ticker.add(tick);
     return () => gsap.ticker.remove(tick);

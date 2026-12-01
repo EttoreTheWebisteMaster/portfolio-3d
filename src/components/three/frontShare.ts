@@ -11,6 +11,8 @@ export const front = {
   compile: () => {},
   /** Moves the crowd between the main canvas (`false`) and the front one (`true`). */
   carry: (_on: boolean) => {},
+  /** The front canvas has the crowd right now. Written by `carry`. */
+  carried: false,
   /** The grade's vignette as the main canvas has it this frame, so the robots in front fall into the dark the same way. */
   vignette: { offset: 0.2, darkness: 0.65 },
 };

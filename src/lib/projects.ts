@@ -22,7 +22,7 @@ export const PROJECTS: readonly Project[] = [
     facts: "Cloud dashboard · Flask · 2023–2025",
     discipline: "Product & cloud",
     trailer: "/projects/infn-data-cloud/trailer-v2.mp4",
-    image: "/projects/infn-data-cloud/thumbnail-v3.webp",
+    image: "/projects/infn-data-cloud/thumbnail-v4.webp",
     url: "https://www.cloud.infn.it",
     lead: "I redesigned the dashboard researchers use to launch cloud services.",
     summary:
@@ -44,7 +44,7 @@ export const PROJECTS: readonly Project[] = [
     facts: "Streetwear store · Next.js · 2024",
     discipline: "Brand & web",
     trailer: "/projects/feeling/trailer-v2.mp4",
-    image: "/projects/feeling/thumbnail.webp",
+    image: "/projects/feeling/thumbnail-v2.webp",
     lead: "An AI-crafted streetwear brand and the store that sells it. Back from the dead.",
     summary:
       "Feeling is a streetwear brand built around one neon F. Its first drop, the Neon collection, comes with an AI-made zombie world: film, campaign images and ads. The mobile-first store covers collections, product, cart and checkout. I made it alone, from brand to code.",

@@ -34,7 +34,6 @@ export default function CaseStudy({
         <div className="case-backdrop" data-trailer>
           <TrailerVideo
             src={project.trailer}
-            poster={project.image}
             label={`${project.title} trailer`}
           />
           {project.image && (
