@@ -453,7 +453,7 @@ const infnDataCloud: CaseStudyContent = {
   gallery: [
     {
       kind: "video",
-      src: "/projects/infn-data-cloud/trailer.mp4",
+      src: "/projects/infn-data-cloud/trailer-v2.mp4",
       alt: "INFN Cloud Dashboard trailer",
     },
     {

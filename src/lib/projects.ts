@@ -21,8 +21,8 @@ export const PROJECTS: readonly Project[] = [
     title: "INFN Data Cloud",
     facts: "Cloud dashboard · Flask · 2023–2025",
     discipline: "Product & cloud",
-    trailer: "/projects/infn-data-cloud/trailer.mp4",
-    image: "/projects/infn-data-cloud/thumbnail-v2.webp",
+    trailer: "/projects/infn-data-cloud/trailer-v2.mp4",
+    image: "/projects/infn-data-cloud/thumbnail-v3.webp",
     url: "https://www.cloud.infn.it",
     lead: "I redesigned the dashboard researchers use to launch cloud services.",
     summary:
