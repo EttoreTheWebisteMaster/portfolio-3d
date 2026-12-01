@@ -18,6 +18,17 @@ type Project = {
 /** Projects, in screening order. */
 export const PROJECTS: readonly Project[] = [
   {
+    title: "INFN Data Cloud",
+    facts: "Cloud dashboard · Flask · 2023–2025",
+    discipline: "Product & cloud",
+    trailer: "/projects/infn-data-cloud/trailer.mp4",
+    image: "/projects/infn-data-cloud/thumbnail-v2.webp",
+    url: "https://www.cloud.infn.it",
+    lead: "I redesigned the dashboard researchers use to launch cloud services.",
+    summary:
+      "INFN Cloud is a federated cloud for scientific research, launched in 2021. It federates five sites around a backbone linking CNAF and Bari. Its dashboard deploys virtual machines, Kubernetes clusters, notebooks and storage. I redesigned the interface, refactored the code and fixed security issues, then kept adding features until 2025.",
+  },
+  {
     title: "Pausa",
     facts: "macOS menu-bar app · SwiftUI · 2026",
     discipline: "Product",

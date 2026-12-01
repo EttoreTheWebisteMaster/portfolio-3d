@@ -60,6 +60,11 @@
   --color-roaster-brand: #c10007;
   --color-roaster-ink: #030712;
   --color-roaster-field: #f3f4f6;
+  --color-infn-primary: #162d4d;
+  --color-infn-white: #fefefe;
+  --color-infn-danger: #de2335;
+  --color-infn-warning: #ffc107;
+  --color-infn-accent: #4ea8c8;
   /* Type specimens: each project's own sizes, quoted in its case study design system. */
   --specimen-11: 11px;
   --specimen-12: 12px;
@@ -3494,6 +3499,23 @@ html[data-scrub] .timecode .track::after {
       border-radius: 0;
     }
   }
+  [data-project="infn-data-cloud"] & {
+    --font-system: var(--font-infn-src), sans-serif;
+    /* The brand navy vanishes on the dark page: a lighter blue of the same project. */
+    --color-app-system: var(--color-infn-accent);
+    & .shape-demo[data-kind="radius"]::before {
+      border-radius: var(--space-3);
+    }
+    & .shape-demo[data-kind="grid"]::before {
+      background-image: radial-gradient(
+        var(--color-app-system) 1.5px,
+        transparent 2px
+      );
+    }
+    & .shape-demo[data-kind="window"]::before {
+      background: color-mix(in srgb, var(--color-app-system) 65%, transparent);
+    }
+  }
   [data-project="the-roaster"] & {
     --color-app-system: var(--color-roaster-brand);
     & .shape-demo[data-kind="radius"]::before {
@@ -3719,6 +3741,27 @@ html[data-scrub] .timecode .track::after {
     .swatch-hex {
     opacity: 1;
   }
+  /* Navy on the dark page needs an edge. */
+  &[data-tone="infn"] {
+    background: var(--color-infn-primary);
+    color: var(--color-infn-white);
+    box-shadow: inset 0 0 0 1px var(--text-tertiary);
+  }
+  &[data-tone="infn-danger"] {
+    background: var(--color-infn-danger);
+    color: var(--color-app-white);
+  }
+  &[data-tone="infn-warning"] {
+    background: var(--color-infn-warning);
+    color: var(--color-infn-primary);
+  }
+  [data-project="infn-data-cloud"] &[data-tone="white"] {
+    background: var(--color-infn-white);
+    color: var(--color-infn-primary);
+  }
+  [data-project="infn-data-cloud"] & .swatch-hex {
+    opacity: 1;
+  }
   &[data-tone="white"] {
     background: var(--color-app-white);
     color: var(--color-feeling-black);
@@ -3891,6 +3934,11 @@ html[data-scrub] .timecode .track::after {
 }
 /* Every character of the face as an outline that slides sideways with the scroll. */
 @utility system-glyphs {
+  /* Roboto's overlapping contours show through an outline: a faint fill instead. */
+  [data-project="infn-data-cloud"] & {
+    -webkit-text-stroke: 0;
+    color: color-mix(in srgb, var(--color-cream) 14%, transparent);
+  }
   width: max-content;
   font-family: var(--font-system);
   font-weight: 800;
@@ -3968,6 +4016,21 @@ html[data-scrub] .timecode .track::after {
   &[data-step="caption"] {
     font-size: var(--specimen-11);
     font-weight: 400;
+  }
+  [data-project="infn-data-cloud"] & {
+    &[data-step="record"] {
+      font-size: var(--specimen-36);
+    }
+    &[data-step="title"] {
+      font-size: var(--specimen-24);
+      font-weight: 500;
+    }
+    &[data-step="body"] {
+      font-size: var(--specimen-16);
+    }
+    &[data-step="caption"] {
+      font-size: var(--specimen-14);
+    }
   }
   [data-project="the-roaster"] & {
     &[data-step="record"] {
@@ -4183,6 +4246,29 @@ html[data-scrub] .timecode .track::after {
     aspect-ratio: 16 / 9;
     @media (min-width: 1024px) {
       grid-area: auto / span 6;
+    }
+  }
+  [data-project="infn-data-cloud"] & {
+    /* Screens read from their top; the logo, the form and the mockup board are shown whole. */
+    & > img {
+      object-position: top;
+    }
+    /* The mockup board is a small file: four rows tall, so never wider than half the screen on desktop. */
+    @media (min-width: 1024px) {
+      &:nth-child(7) {
+        grid-area: 14 / 1 / 18 / 13;
+        justify-self: center;
+        width: auto;
+        height: 100%;
+        aspect-ratio: 1268 / 598;
+      }
+    }
+    &:is(:nth-child(2), :nth-child(4), :nth-child(7)) {
+      background: var(--color-app-white);
+      & > img {
+        object-fit: contain;
+        object-position: center;
+      }
     }
   }
   [data-project="the-roaster"] & {
