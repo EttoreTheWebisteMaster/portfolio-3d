@@ -16,7 +16,7 @@ import { view } from "@/lib/projects";
 
 /** The trailer is blurry for this long before it cuts to its still, in seconds after the landing. */
 const SWAP_AT = 5;
-/** A film still not playing this long after the landing gives way to the still at once, so the hero is never left black. */
+/** A film with no picture this long after the landing is covered by the still, so the hero is never left black, until it plays. */
 const PATIENCE = 1;
 /** The scroll scenes are built this many seconds after the landing, once the hero's entrance is under way. */
 const SCENES_AT = 1.2;
@@ -99,6 +99,16 @@ export default function CaseStudyMotion({
           },
         });
       };
+      // The film came after all: the still lifts and the film gets its full time.
+      const resume = () => {
+        cut?.kill();
+        cut = gsap.to(poster, {
+          opacity: 0,
+          duration: SWAP_FADE,
+          ease: "sine.inOut",
+          onComplete: () => swap(SWAP_AT),
+        });
+      };
       const stopWait = whenLanded(() => {
         later = window.setTimeout(() => {
           if (scroller) scenes = scrollScenes(scroller);
@@ -112,12 +122,18 @@ export default function CaseStudyMotion({
         patience = window.setTimeout(() => {
           if (video.dataset.pending === undefined) return;
           cut?.kill();
-          swap(0);
+          cut = gsap.to(poster, {
+            opacity: 1,
+            duration: SWAP_FADE,
+            ease: "sine.inOut",
+          });
+          video.addEventListener("playing", resume, { once: true });
         }, PATIENCE * 1000);
       });
       return () => {
         window.clearTimeout(later);
         window.clearTimeout(patience);
+        video?.removeEventListener("playing", resume);
         stopWait();
         cut?.kill();
         scenes();

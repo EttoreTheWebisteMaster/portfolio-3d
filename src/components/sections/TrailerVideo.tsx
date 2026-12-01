@@ -32,13 +32,12 @@ export default function TrailerVideo({
     video.playsInline = true;
     video.setAttribute("aria-label", label);
     if (shared) caseState.film = true;
-    else {
-      video.muted = true;
-      // Unseen until it has a picture: it comes up out of the black, never over a stand-in image.
+    else video.muted = true;
+    // Unseen until it has a picture: it comes up out of the black, never over a stand-in image.
+    const arrived = () => delete video.dataset.pending;
+    if (video.readyState < 2) {
       video.dataset.pending = "";
-      video.addEventListener("playing", () => delete video.dataset.pending, {
-        once: true,
-      });
+      video.addEventListener("playing", arrived, { once: true });
     }
     host.current?.append(video);
 
@@ -74,6 +73,8 @@ export default function TrailerVideo({
       offEnter();
       fade?.kill();
       stopWait();
+      video.removeEventListener("playing", arrived);
+      arrived();
       video.remove();
       if (!shared) {
         video.pause();

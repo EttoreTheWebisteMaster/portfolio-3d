@@ -40,6 +40,19 @@ export default function CaseShell({
   const scroll = useRef<HTMLDivElement>(null);
   /** The move into another case study, while it plays. */
   const onward = useRef<gsap.core.Timeline | null>(null);
+  /** False for a visitor who asked for less motion. */
+  const moves = useRef(false);
+
+  useEffect(() => {
+    const mm = gsap.matchMedia();
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      moves.current = true;
+      return () => {
+        moves.current = false;
+      };
+    });
+    return () => mm.revert();
+  }, []);
 
   useEffect(() => {
     shells++;
@@ -165,8 +178,11 @@ export default function CaseShell({
   const toCase = (e: React.MouseEvent) => {
     const link = (e.target as Element).closest('a[href^="/projects/"]');
     const href = link?.getAttribute("href");
-    if (!href || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // A link into a new tab (the full-size design plates) or a download is left to the browser.
+    if (!href || link?.matches("[target], [download]") || !moves.current)
+      return;
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
+      return;
     e.preventDefault();
     if (caseState.closing) return;
     onward.current?.kill();
