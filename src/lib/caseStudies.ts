@@ -426,7 +426,103 @@ const mrFruitman: CaseStudyContent = {
   ],
 };
 
+const infnDataCloud: CaseStudyContent = {
+  statement:
+    "A researcher needs a cluster, not a manual. The dashboard puts services, deployment status and bookmarks on one page.",
+  role: "UX/UI design & development",
+  stack: "Python · Flask · JavaScript",
+  platform: "Web, responsive",
+  status: "In production",
+  episodes: [
+    {
+      id: "idea",
+      title: "The idea",
+      line: "The old page had no hierarchy: every service looked the same.",
+    },
+    {
+      id: "system",
+      title: "Design system",
+      line: "INFN blue, a side navigation and one card for every service.",
+    },
+    {
+      id: "result",
+      title: "Final result",
+      line: "Security tested, presented at ISGC 2024 in Taipei; co-author of five papers.",
+    },
+  ],
+  gallery: [
+    {
+      kind: "video",
+      src: "/projects/infn-data-cloud/trailer-v2.mp4",
+      alt: "INFN Cloud Dashboard trailer",
+    },
+    {
+      kind: "image",
+      src: "/projects/infn-data-cloud/case-study/photo-7.webp",
+      alt: "INFN DataCloud logo",
+    },
+    {
+      kind: "image",
+      src: "/projects/infn-data-cloud/case-study/photo-3.webp",
+      alt: "The ISGC 2024 hall in Taipei",
+    },
+    {
+      kind: "image",
+      src: "/projects/infn-data-cloud/case-study/photo-6.webp",
+      alt: "The redesigned Add Port form",
+    },
+    {
+      kind: "image",
+      src: "/projects/infn-data-cloud/case-study/photo-1.webp",
+      alt: "The new dashboard: deployment report, bookmarks and services",
+    },
+    {
+      kind: "image",
+      src: "/projects/infn-data-cloud/case-study/photo-5-v2.webp",
+      alt: "The service list with a card for every service",
+    },
+    {
+      kind: "image",
+      src: "/projects/infn-data-cloud/case-study/photo-4.webp",
+      alt: "Mockups of the deployment flow, screen by screen",
+    },
+  ],
+  swatches: [
+    { name: "Primary", tone: "infn", hex: "#162D4D" },
+    { name: "Secondary", tone: "white", hex: "#FEFEFE" },
+    { name: "Danger", tone: "infn-danger", hex: "#DE2335" },
+    { name: "Warning", tone: "infn-warning", hex: "#FFC107" },
+  ],
+  typeface: "Roboto",
+  typeNote: "One family for the whole dashboard: navigation, cards and forms.",
+  weights: [
+    { name: "Regular", value: 400 },
+    { name: "Medium", value: 500 },
+    { name: "Bold", value: 700 },
+  ],
+  weightSample: "Launch a cluster",
+  glyphs: pausa.glyphs,
+  scale: [
+    { step: "record", role: "Display", size: "36", sample: "Dashboard" },
+    { step: "title", role: "Title", size: "24", sample: "Virtual machine" },
+    { step: "body", role: "Body", size: "16", sample: "Launch a compute node" },
+    {
+      step: "caption",
+      role: "Caption",
+      size: "14",
+      sample: "Creation completed",
+    },
+  ],
+  shape: [
+    { kind: "radius", label: "Radius", value: "Rounded, up to 25 px" },
+    { kind: "grid", label: "Spacing", value: "4 px base" },
+    { kind: "shadow", label: "Elevation", value: "Soft card shadow" },
+    { kind: "window", label: "Sidebar", value: "350 px" },
+  ],
+};
+
 const bySlug: Readonly<Record<string, CaseStudyContent>> = {
+  "infn-data-cloud": infnDataCloud,
   pausa,
   feeling,
   "the-roaster": theRoaster,

@@ -6,6 +6,7 @@ import {
   Changa_One,
   Instrument_Sans,
   League_Spartan,
+  Roboto,
   Tac_One,
 } from "next/font/google";
 import ButtonFx from "@/components/ui/ButtonFx";
@@ -40,6 +41,11 @@ const feelingReading = League_Spartan({
   variable: "--font-feeling-reading-src",
   preload: false,
 });
+const infnFace = Roboto({
+  subsets: ["latin"],
+  variable: "--font-infn-src",
+  preload: false,
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -70,7 +76,7 @@ export default function RootLayout({
     <html
       lang="en"
       data-loading=""
-      className={`${marquee.variable} ${poster.variable} ${reading.variable} ${pencil.variable} ${feelingPoster.variable} ${feelingReading.variable}`}
+      className={`${marquee.variable} ${poster.variable} ${reading.variable} ${pencil.variable} ${feelingPoster.variable} ${feelingReading.variable} ${infnFace.variable}`}
     >
       <body>
         {children}
