@@ -301,9 +301,11 @@ export default function PageMotion() {
     // Reduced motion: no travel, pages simply cross-fade.
     mm.add("(prefers-reduced-motion: reduce)", () => {
       // Only the journey pages: the case study streams in later and shows its own copy (a blanket selector would touch it before it hydrates).
-      pages.forEach(page =>
-        gsap.set(page.querySelectorAll("[data-fx]"), { visibility: "visible" })
+      // One call over the marked copy: a page without any (Projects) would hand GSAP an empty target.
+      const copy = pages.flatMap(page =>
+        gsap.utils.toArray<HTMLElement>("[data-fx]", page)
       );
+      if (copy.length) gsap.set(copy, { visibility: "visible" });
       const tick = () => {
         const pos = journey.current;
         const y = window.scrollY;
