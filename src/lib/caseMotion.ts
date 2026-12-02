@@ -83,14 +83,16 @@ export function land() {
   landed.clear();
 }
 
+let opening = false;
+
 /** The dive never ended in a case study (route failed, Back): nothing waits for it any more. */
 export function abandonDive() {
+  // The dive tween may be killed before its onComplete: a new dive must still be able to start.
+  opening = false;
   caseState.diving = false;
   delete document.documentElement.dataset.dive;
   landed.clear();
 }
-
-let opening = false;
 
 /**
  * Projects → case study: the camera flies into the screen at one speed, blurring as it goes, and the trailer plays on. `go` fires on the click, so the route loads and the overlay mounts (unseen) under the dive; the overlay

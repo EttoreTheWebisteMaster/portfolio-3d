@@ -223,6 +223,13 @@ try {
     }),
     "direct load of a case study: the loader is on top"
   );
+  const more = await direct
+    .locator(".case-more a")
+    .evaluateAll(links => links.map(a => a.getAttribute("href")));
+  check(
+    more.length === 4 && more.includes("/projects/external-zone"),
+    "more projects: four cards, the last project among them"
+  );
   await direct.close();
   await page.close();
 } finally {

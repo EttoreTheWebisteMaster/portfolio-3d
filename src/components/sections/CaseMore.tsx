@@ -3,11 +3,12 @@ import Link from "next/link";
 
 import { PROJECTS, slugOf } from "@/lib/projects";
 
-/** "More projects": four other projects, as cards into their own case studies. */
+/** "More projects": the four that follow this one in screening order, wrapping round, as cards into their own case studies. */
 export default function CaseMore({ current }: Readonly<{ current: number }>) {
-  const others = PROJECTS.map((project, i) => ({ project, i }))
-    .filter(({ i }) => i !== current)
-    .slice(0, 4);
+  const others = Array.from({ length: PROJECTS.length - 1 }, (_, n) => {
+    const i = (current + 1 + n) % PROJECTS.length;
+    return { project: PROJECTS[i], i };
+  }).slice(0, 4);
   if (others.length === 0) return null;
   return (
     <section className="case-scene case-more" aria-label="More projects">

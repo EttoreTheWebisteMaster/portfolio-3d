@@ -521,12 +521,100 @@ const infnDataCloud: CaseStudyContent = {
   ],
 };
 
+const externalZone: CaseStudyContent = {
+  statement: "The fastest way to learn how an agency works is to start one.",
+  role: "Co-founder: UX/UI, code & marketing",
+  stack: "HTML · CSS · JavaScript · Photoshop",
+  platform: "Web, responsive",
+  status: "Closed · 2021–2023",
+  episodes: [
+    {
+      id: "idea",
+      title: "The idea",
+      line: "A nostalgic, futuristic identity: blur, glitch and moving colour.",
+    },
+    {
+      id: "system",
+      title: "Design system",
+      line: "Black, white, blue, violet and cyan; Roboto; text that rises letter by letter.",
+    },
+    {
+      id: "result",
+      title: "Final result",
+      line: "One site in four languages, then client work. Mistakes included.",
+    },
+  ],
+  gallery: [
+    {
+      kind: "video",
+      src: "/projects/external-zone/trailer.mp4",
+      alt: "External Zone trailer",
+    },
+    {
+      kind: "image",
+      src: "/projects/external-zone/thumbnail.webp",
+      alt: "External Zone",
+    },
+    {
+      kind: "image",
+      src: "/projects/external-zone/case-study/photo-1.webp",
+      alt: "External Zone home page on desktop and mobile",
+    },
+    {
+      kind: "image",
+      src: "/projects/external-zone/case-study/photo-2.webp",
+      alt: "Five mobile screens: home, menu, what we do, language list and about us",
+    },
+    {
+      kind: "image",
+      src: "/projects/external-zone/case-study/photo-3.webp",
+      alt: "The about us page on desktop and mobile",
+    },
+    {
+      kind: "image",
+      src: "/projects/external-zone/case-study/photo-4.webp",
+      alt: "A lot of mistakes made. A lot learned.",
+    },
+    {
+      kind: "image",
+      src: "/projects/external-zone/case-study/photo-5.webp",
+      alt: "The External Zone wordmark over flowing blue and violet",
+    },
+  ],
+  swatches: [
+    { name: "Ink", tone: "black", hex: "#000000" },
+    { name: "White", tone: "white", hex: "#FFFFFF" },
+    { name: "Blue", tone: "exz-blue", hex: "#3876E8" },
+    { name: "Violet", tone: "exz-violet", hex: "#600BDF" },
+    { name: "Cyan", tone: "exz-cyan", hex: "#43A5E8" },
+  ],
+  typeface: "Roboto",
+  typeNote: "One family, two weights.",
+  weights: [
+    { name: "Regular", value: 400 },
+    { name: "Bold", value: 700 },
+  ],
+  weightSample: "External Zone",
+  glyphs: pausa.glyphs,
+  scale: [
+    { step: "record", role: "Title", size: "45", sample: "Chi siamo" },
+    { step: "body", role: "Body", size: "18", sample: "Cosa facciamo" },
+  ],
+  shape: [
+    { kind: "radius", label: "Button", value: "Outline, fills on hover" },
+    { kind: "grid", label: "Stagger", value: "5 ms per letter" },
+    { kind: "shadow", label: "Easing", value: "easeOutExpo" },
+    { kind: "window", label: "Text reveal", value: "Rises in 1000 ms" },
+  ],
+};
+
 const bySlug: Readonly<Record<string, CaseStudyContent>> = {
   "infn-data-cloud": infnDataCloud,
   pausa,
   feeling,
   "the-roaster": theRoaster,
   "mr-fruitman": mrFruitman,
+  "external-zone": externalZone,
 };
 
 const TBA = "To be added";

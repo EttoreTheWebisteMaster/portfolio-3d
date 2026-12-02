@@ -70,6 +70,16 @@ export const PROJECTS: readonly Project[] = [
     summary:
       "Fun, retro and a bit quirky: that was the brief. I listened to swing jazz, studied the 1920s and drew a vendor who tips his cap and holds a skewer. Sketches, colour, vector, lettering, client review.",
   },
+  {
+    title: "External Zone",
+    facts: "Web agency · HTML, CSS, JavaScript · 2021–2023",
+    discipline: "Brand & web",
+    trailer: "/projects/external-zone/trailer.mp4",
+    image: "/projects/external-zone/thumbnail.webp",
+    lead: "My first web agency. A lot of mistakes made, a lot learned.",
+    summary:
+      "External Zone started in 2021 in the hills of Piedmont: two 20-year-olds and a web agency. I co-founded it and worked on the brand, the interface, the code and the marketing. We built our own site and websites for clients. It ran until 2023.",
+  },
 ];
 
 /** Fallback length in seconds until the clip's metadata has loaded. */
