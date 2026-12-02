@@ -6,6 +6,7 @@ import * as THREE from "three";
 
 import { report } from "@/lib/loading";
 
+import { compileScene } from "./compileScene";
 import { stage } from "./contactRobots";
 import { front } from "./frontShare";
 
@@ -56,7 +57,7 @@ const waitFor = (ready: () => unknown) =>
 /**
  * Builds every shader before the loader may finish, in each of the four states the lights are in on the way through the site
  * (Home, Projects, About, Contact: each page brings or takes lights, and a different light count is a different program for every lit material).
- * The beauty programs are compiled off the main thread; two drawn frames per state build the shadow programs and upload what is drawn.
+ * The beauty programs are compiled off the main thread where KHR_parallel_shader_compile exists; two drawn frames per state build the shadow programs and upload what is drawn.
  * So no page change ever compiles anything: the moves start with a plain draw, not a stall.
  */
 export default function Warmup() {
@@ -88,7 +89,7 @@ export default function Warmup() {
     const compile = async () => {
       gl.setRenderTarget(target);
       try {
-        await gl.compileAsync(scene, camera);
+        await compileScene(gl, scene, camera);
       } finally {
         gl.setRenderTarget(null);
       }

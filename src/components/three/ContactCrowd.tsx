@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 
 import withMeshopt from "./withMeshopt";
+import { compileScene } from "./compileScene";
 import Crowd, { stage } from "./contactRobots";
 import { onContact } from "./contactShot";
 
@@ -24,7 +25,7 @@ export default function ContactCrowd({ url }: Readonly<{ url: string }>) {
     };
   }, [crowd]);
   useEffect(() => {
-    void crowd.prime(() => gl.compileAsync(scene, camera));
+    void crowd.prime(() => compileScene(gl, scene, camera));
   }, [crowd, gl, scene, camera]);
   useEffect(() => {
     reduced.current = window.matchMedia(

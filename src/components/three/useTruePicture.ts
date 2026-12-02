@@ -67,6 +67,7 @@ export function useTruePicture(
     copy.material.map = map;
     copy.material.needsUpdate = true;
     copy.geometry = mesh.geometry;
+    // Synchronous on purpose: the picture must be ready this frame, so it skips compileScene.
     gl.compile(copy, camera);
     maskCrowd(gl, camera);
   };
