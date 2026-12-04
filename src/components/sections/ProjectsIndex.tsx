@@ -36,7 +36,26 @@ const rowAt = (x: number, y: number) => {
   return row ? Number(row.dataset.row) : null;
 };
 
-/** The programme: a drum that loops from three projects up. The selected project always sits in the middle; scroll, swipe, the arrow keys or a click turn it. */
+/** Portrait screens: the index is a strip that scrolls under the thumb, and only a tap picks a project. */
+const strip = () => window.matchMedia("(max-aspect-ratio: 1/1)").matches;
+/** The strip loops: a copy of the list either side of the real one (0), so past the last project comes the first. */
+const COPIES = [-1, 0, 1] as const;
+const REAL = "li:not([data-copy])";
+
+/** Keeps the middle of the strip on the real list: past either end of it, the strip jumps a whole list's width back, onto the same picture. */
+const loop = (el: HTMLElement) => {
+  const first = el.querySelector<HTMLElement>(REAL);
+  const copy = el.firstElementChild as HTMLElement | null;
+  if (!first || !copy) return;
+  const w = first.offsetLeft - copy.offsetLeft;
+  const mid = el.scrollLeft + el.clientWidth / 2;
+  if (mid < first.offsetLeft) el.scrollLeft += w;
+  else if (mid >= first.offsetLeft + w) el.scrollLeft -= w;
+};
+/** The strip has stopped this long: it may jump a lap without cutting a fling short. */
+const SETTLE = 120;
+
+/** The programme: a drum that loops from three projects up. The selected project always sits in the middle; scroll, swipe, the arrow keys or a click turn it. On a portrait screen it is a free-scrolling strip instead. */
 export default function ProjectsIndex({ active, onPick }: Readonly<Props>) {
   const box = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLUListElement>(null);
@@ -45,6 +64,11 @@ export default function ProjectsIndex({ active, onPick }: Readonly<Props>) {
   const pos = useRef({ v: active });
   const now = useRef(active);
   const pick = useRef(onPick);
+  /** The strip has been placed once: later moves glide, the first one does not. */
+  const placed = useRef(false);
+  /** The strip is gliding to a pick: no lap jump until it lands, or the jump would stop it half way. */
+  const gliding = useRef(false);
+  const settle = useRef(0);
   // The window listeners below read the latest selection and handler from here.
   useEffect(() => {
     now.current = active;
@@ -55,16 +79,21 @@ export default function ProjectsIndex({ active, onPick }: Readonly<Props>) {
   const render = () => {
     const el = list.current;
     if (!el) return;
-    const side = window.matchMedia("(max-aspect-ratio: 1/1)").matches;
-    el.querySelectorAll<HTMLElement>("li").forEach((li, i) => {
+    if (strip()) {
+      gsap.set(el.querySelectorAll("li"), {
+        clearProps: "transform,opacity,visibility",
+        "--near": 0,
+      });
+      if (!gliding.current) loop(el);
+      return;
+    }
+    el.querySelectorAll<HTMLElement>(REAL).forEach((li, i) => {
       const d = wrap(i - pos.current.v - MID) + MID;
       const far = Math.abs(d);
-      const slot = side ? li.offsetWidth : li.offsetHeight;
       // A short loop folds within reach: a row is gone by the time it jumps ends.
       const fold = N > 2 ? Math.min(1, (N / 2 - Math.abs(d - MID)) * 2) : 1;
       gsap.set(li, {
-        x: side ? d * slot : 0,
-        y: side ? 0 : d * slot,
+        y: d * li.offsetHeight,
         autoAlpha: far > REACH ? 0 : (1 - far * 0.3) * fold,
         "--near": Math.max(0, 1 - far),
       });
@@ -84,6 +113,44 @@ export default function ProjectsIndex({ active, onPick }: Readonly<Props>) {
       onComplete: render,
     });
     if (reduced.matches) render();
+    // The strip centres the picked project, with its neighbours either side: the row that has the focus (the keys move it on
+    // the real list), else the copy of it nearest the middle.
+    const el = list.current;
+    if (!el || !strip()) return;
+    const mid = el.scrollLeft + el.clientWidth / 2;
+    const focused = el.querySelector<HTMLElement>(
+      `[data-row="${active}"]:focus`
+    );
+    const row = focused
+      ? (focused.parentElement as HTMLElement)
+      : Array.from(
+          el.querySelectorAll<HTMLElement>(`[data-row="${active}"]`),
+          b => b.parentElement as HTMLElement
+        ).sort(
+          (a, b) =>
+            Math.abs(a.offsetLeft + a.offsetWidth / 2 - mid) -
+            Math.abs(b.offsetLeft + b.offsetWidth / 2 - mid)
+        )[0];
+    if (!row) return;
+    const left = row.offsetLeft - (el.clientWidth - row.offsetWidth) / 2;
+    const land = () => {
+      gliding.current = false;
+      loop(el);
+    };
+    if (reduced.matches || !placed.current) {
+      el.scrollLeft = left;
+      land();
+    } else {
+      gliding.current = true;
+      gsap.to(el, {
+        scrollTo: { x: left, autoKill: true, onAutoKill: land },
+        duration: 0.5,
+        ease: "power3.out",
+        overwrite: true,
+        onComplete: land,
+      });
+    }
+    placed.current = true;
   }, [active]);
 
   // Re-lay on resize and orientation change; free the tween on unmount.
@@ -92,9 +159,12 @@ export default function ProjectsIndex({ active, onPick }: Readonly<Props>) {
     redo();
     window.addEventListener("resize", redo);
     const p = pos.current;
+    const el = list.current;
     return () => {
       window.removeEventListener("resize", redo);
       gsap.killTweensOf(p);
+      if (el) gsap.killTweensOf(el);
+      window.clearTimeout(settle.current);
     };
   }, []);
 
@@ -118,11 +188,10 @@ export default function ProjectsIndex({ active, onPick }: Readonly<Props>) {
     if (hover !== null) view.pulse += 1;
   }, [hover]);
 
-  // Wheel and swipe turn the drum, one project per step. Heard on the window, in the capture phase, because the page snapper stops these events before they reach the list.
+  // Wheel and swipe turn the drum, one project per step (the strip just scrolls). Heard on the window, in the capture phase, because the page snapper stops these events before they reach the list.
   useEffect(() => {
     const over = (e: Event) =>
       e.target instanceof Element && e.target.closest(".projects-list");
-    const side = () => window.matchMedia("(max-aspect-ratio: 1/1)").matches;
     let acc = 0;
     let last = 0;
     let seen = 0;
@@ -136,7 +205,7 @@ export default function ProjectsIndex({ active, onPick }: Readonly<Props>) {
       pick.current((now.current + dir + N) % N);
     };
     const wheel = (e: WheelEvent) => {
-      if (!over(e)) return;
+      if (!over(e) || strip()) return;
       e.preventDefault();
       if (e.timeStamp - seen > IDLE) acc = 0;
       seen = e.timeStamp;
@@ -150,9 +219,10 @@ export default function ProjectsIndex({ active, onPick }: Readonly<Props>) {
       if (over(e)) from = { x: e.touches[0].clientX, y: e.touches[0].clientY };
     };
     const move = (e: TouchEvent) => {
-      if (!over(e)) return;
+      // On the strip a swipe only scrolls it.
+      if (!over(e) || strip()) return;
       const t = e.touches[0];
-      const d = side() ? from.x - t.clientX : from.y - t.clientY;
+      const d = from.y - t.clientY;
       if (Math.abs(d) < SWIPE_STEP) return;
       from = { x: t.clientX, y: t.clientY };
       step(Math.sign(d));
@@ -187,6 +257,12 @@ export default function ProjectsIndex({ active, onPick }: Readonly<Props>) {
       <ul
         ref={list}
         className="projects-index"
+        onScroll={e => {
+          const el = e.currentTarget;
+          window.clearTimeout(settle.current);
+          if (!gliding.current)
+            settle.current = window.setTimeout(() => loop(el), SETTLE);
+        }}
         aria-label="All projects"
         onKeyDown={e => {
           const dir =
@@ -201,25 +277,34 @@ export default function ProjectsIndex({ active, onPick }: Readonly<Props>) {
           onPick(to);
           // Focus travels with the selection, so it never stays on a row that has turned out of sight.
           list.current
-            ?.querySelector<HTMLElement>(`[data-row="${to}"]`)
+            ?.querySelector<HTMLElement>(`${REAL} [data-row="${to}"]`)
             ?.focus({ preventScroll: true });
         }}
       >
-        {PROJECTS.map((p, i) => (
-          <li key={p.title}>
-            <button
-              type="button"
-              data-row={i}
-              className="prog-row"
-              aria-current={i === active ? "true" : undefined}
-              onClick={() => onPick(i)}
+        {COPIES.flatMap(copy =>
+          PROJECTS.map((p, i) => (
+            <li
+              key={`${copy}-${p.title}`}
+              data-copy={copy === 0 ? undefined : ""}
+              aria-hidden={copy === 0 ? undefined : true}
             >
-              <span className="no">{pad(i + 1)}</span>
-              <span className="ti">{p.title}</span>
-              <span className="yr">{p.discipline}</span>
-            </button>
-          </li>
-        ))}
+              <button
+                type="button"
+                tabIndex={copy === 0 ? undefined : -1}
+                // A copy is clicked, never focused: focus inside an aria-hidden row is hidden from a screen reader.
+                onMouseDown={copy === 0 ? undefined : e => e.preventDefault()}
+                data-row={i}
+                className="prog-row"
+                aria-current={i === active ? "true" : undefined}
+                onClick={() => onPick(i)}
+              >
+                <span className="no">{pad(i + 1)}</span>
+                <span className="ti">{p.title}</span>
+                <span className="yr">{p.discipline}</span>
+              </button>
+            </li>
+          ))
+        )}
       </ul>
     </div>
   );

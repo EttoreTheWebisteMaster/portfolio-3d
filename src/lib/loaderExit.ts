@@ -28,7 +28,8 @@ export function playCountdownOut(root: HTMLElement, leader: HTMLElement) {
   );
   if (still) return;
   leaks.forEach((leak, i) => gsap.set(leak, { opacity: from[i] }));
-  gsap.to(root.querySelectorAll(".loader-info, .loader-corner"), {
+  // The info's children, not the info: on a phone's first visit the info box is unboxed (display: contents) and cannot fade.
+  gsap.to(root.querySelectorAll(".loader-info > *, .loader-corner"), {
     opacity: 0,
     y: 8,
     duration: 0.3,

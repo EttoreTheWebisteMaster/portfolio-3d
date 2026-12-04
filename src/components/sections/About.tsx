@@ -14,7 +14,7 @@ export default function About() {
             className="fx about-headline"
             aria-hidden
           >
-            Ask me <mark>Anything</mark> <br />
+            <span data-lead>Ask me</span> <mark>Anything</mark> <br />
             about Ettore.
           </p>
           <div className="about-ask">

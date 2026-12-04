@@ -32,7 +32,7 @@ export function pushThrough(
   _target.set(x, y, z);
   const t = tan(camera.fov);
   // Distance at which the screen just covers the frame (object-fit: cover), then in by the case study's own push-in.
-  const cover = Math.max(w / (2 * t * (width / height)), h / (2 * t));
+  const cover = Math.min(w / (2 * t * (width / height)), h / (2 * t));
   _stop.set(x, y, z + cover / (FOOTAGE_SCALE * LAND_SCALE));
   _aim.lookAt(_stop, _target, _up);
   _quat.setFromRotationMatrix(_aim);

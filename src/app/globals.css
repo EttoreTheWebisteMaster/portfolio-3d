@@ -123,6 +123,14 @@
   --text-lead--line-height: 1.45;
   --text-body: 17px;
   --text-body--line-height: 1.55;
+  --text-body-s: 15px;
+  --text-body-s--line-height: 1.55;
+  /* The hero name stacked on two lines (phone): the lines close up. */
+  --leading-stacked: 0.82;
+  /* The loader's countdown on a phone: between these sizes, whatever height the foot leaves it. */
+  --dial-min: 120px;
+  --dial-max: 200px;
+  --dial-room: 490px;
   --text-small: 14px;
   --text-small--line-height: 1.5;
   --text-subtitle: 22px;
@@ -246,6 +254,12 @@
   }
   html[data-loading] {
     overflow: hidden;
+  }
+  /* Touch screens never scroll the page by hand: a swipe turns it (PageSnap), so a phone's toolbars stay put and never resize the screen mid-move. */
+  @media (pointer: coarse) {
+    html {
+      overflow: hidden;
+    }
   }
   @media (scripting: none) {
     html[data-loading] {
@@ -1508,30 +1522,6 @@ html[data-scrub] .timecode .track::after {
   @media (max-height: 520px) {
     height: 44px;
   }
-  /* Sent: the key swells once, sinusoidally, as the new label rises into it. */
-  &[data-sent="true"] {
-    animation: btn-sent 0.6s ease-in-out;
-    & .btn-label {
-      animation: btn-sent-label 0.45s ease-out;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    &[data-sent="true"],
-    &[data-sent="true"] .btn-label {
-      animation: none;
-    }
-  }
-}
-@keyframes btn-sent {
-  50% {
-    transform: scale(1.06);
-  }
-}
-@keyframes btn-sent-label {
-  from {
-    opacity: 0;
-    transform: translateY(40%);
-  }
 }
 
 /* Marquee title — Tac One, lit by the scene. */
@@ -1637,7 +1627,7 @@ html[data-scrub] .timecode .track::after {
   gap: var(--space-4) var(--gutter);
   @media (max-width: 1023px) {
     grid-template-columns: minmax(0, 1fr);
-    gap: 0;
+    gap: var(--space-2) 0;
   }
   & > .case-chapters-label {
     grid-column: 1 / -1;
@@ -1916,14 +1906,28 @@ html[data-scrub] .timecode .track::after {
       font-size: 60px;
     }
   }
+  /* Phone: the countdown sits on the centre line, where the panes part, sized to the height left above the foot. */
   @media (max-width: 639px) {
-    place-items: start center;
-    padding-top: calc(var(--bar-height) + var(--space-10));
+    --dial: clamp(var(--dial-min), 100dvh - var(--dial-room), var(--dial-max));
     & .leader {
-      width: 200px;
+      width: var(--dial);
     }
     & .leader b {
-      font-size: 76px;
+      font-size: calc(var(--dial) * 0.38);
+    }
+    /* First visit: while the keys wait in the foot the countdown rides up under the bar; once one is pressed it glides down to the centre. */
+    &:has(.loader-choice:not([data-chosen])) .leader {
+      translate: 0
+        calc(var(--bar-height) + var(--space-6) + var(--dial) / 2 - 50dvh);
+    }
+    /* Only the press glides it: placed when the keys first appear, it moves at once. */
+    &:has(.loader-choice[data-chosen]) .leader {
+      transition: translate 400ms var(--ease-cinema);
+    }
+  }
+  @media (max-width: 639px) and (prefers-reduced-motion: reduce) {
+    & .leader {
+      transition: none;
     }
   }
 }
@@ -2033,6 +2037,33 @@ html[data-scrub] .timecode .track::after {
     flex-direction: column-reverse;
     align-items: stretch;
     gap: var(--space-6);
+    /* First visit: the keys sit under the name, above the tagline, clear of the countdown. */
+    &:has(.loader-choice) {
+      flex-direction: column;
+      gap: var(--space-2);
+      & .loader-info {
+        display: contents;
+      }
+      & .loader-choice {
+        order: 1;
+        margin-block: var(--space-4);
+      }
+      /* A pressed key: the progress and the name slide down over the faded keys (LoaderChoice measures --fold). */
+      & .loader-info > :not(:last-child) {
+        transition: translate 400ms var(--ease-cinema);
+      }
+      &:has(.loader-choice[data-chosen]) .loader-info > :not(:last-child) {
+        translate: 0 var(--fold, 0);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        & .loader-info > :not(:last-child) {
+          transition: none;
+        }
+      }
+      & .loader-info > :last-child {
+        order: 2;
+      }
+    }
   }
 }
 @utility loader-info {
@@ -2199,10 +2230,14 @@ html[data-scrub] .timecode .track::after {
   }
 }
 /* The fixed 3D set behind every page. --p (0 Home, 1 Projects) and --pos (page index) come from the rig. */
-@utility stage {
-  --light-strength: 16%;
+/* A full-screen 3D canvas. */
+@utility canvas-frame {
   position: fixed;
   inset: 0;
+}
+@utility stage {
+  @apply canvas-frame;
+  --light-strength: 16%;
   z-index: 1;
   pointer-events: none;
   /* The lens goes soft as the screen burns out (Projects → About). */
@@ -2290,7 +2325,9 @@ html[data-scrub] .timecode .track::after {
   /* Phone: the name is also capped by the height, so it never reaches the copy that sits at the foot of the page. */
   @media (max-width: 639px) {
     top: calc(var(--bar-height) + var(--space-4));
-    font-size: min((100vw - 2 * var(--page-margin)) / 2.75, 15dvh);
+    /* "ETTORE" spans the page from margin to margin (its width is 2.64em). */
+    font-size: min((100vw - 2 * var(--page-margin)) / 2.7, 17dvh);
+    line-height: var(--leading-stacked);
     white-space: normal;
   }
 }
@@ -2391,7 +2428,7 @@ html[data-scrub] .timecode .track::after {
   color: var(--color-cream);
   text-shadow: 0 0 var(--space-5)
     color-mix(in srgb, var(--color-black) 75%, transparent);
-  @media (max-height: 520px) {
+  @media (max-height: 520px), (max-width: 639px) {
     font-size: var(--text-poster-m);
   }
 }
@@ -2416,17 +2453,17 @@ html[data-scrub] .timecode .track::after {
   @media (max-height: 520px) {
     font-size: 16px;
   }
+  @media (max-width: 639px) {
+    font-size: var(--text-body-s);
+  }
 }
 @utility hero-actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
-  /* Phone: the call to action runs the full width of the copy, an easy thumb target. */
+  /* Phone: no key; the bottom bar's Projects link leads on, and the robot keeps the room. */
   @media (max-width: 639px) {
-    & > a {
-      flex: 1 1 100%;
-      justify-content: center;
-    }
+    display: none;
   }
 }
 /* Carries the billing's place on the page, so the depth parallax moves it without touching its entrance. */
@@ -2582,48 +2619,50 @@ html[data-scrub] .timecode .track::after {
     & .prog-row .yr {
       display: none;
     }
+    /* The strip scrolls freely under the thumb; only a tap picks a project, which then carries its own underline. */
     & .projects-pick {
-      inset-inline: auto;
-      left: 50%;
-      width: 160px;
-      margin-left: -80px;
-      top: 0;
-      height: 100%;
-      margin-top: 0;
-      &::before {
-        inset-block: auto 0;
-        inset-inline: 0;
-        width: auto;
-        height: 2px;
-      }
+      display: none;
     }
     & .projects-index {
+      display: flex;
+      gap: var(--space-2);
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+      touch-action: pan-x;
       mask-image: linear-gradient(
         to right,
         transparent,
-        black 15%,
+        black 10%,
         black 85%,
         transparent
       );
+      &::-webkit-scrollbar {
+        display: none;
+      }
       & > li {
-        inset-inline: auto;
-        left: 50%;
-        width: 200px;
-        margin-left: -100px;
-        top: 0;
+        position: static;
+        flex: none;
         height: 100%;
         margin-top: 0;
+        visibility: visible;
+      }
+      & > li[data-copy] {
+        display: block;
       }
       & .prog-row {
         grid-template-columns: auto auto;
-        justify-content: center;
+        justify-content: start;
         gap: var(--space-2);
-        padding-inline: 0;
+        padding-inline: var(--space-3);
+        border-bottom: 2px solid transparent;
         & .ti {
           font-size: 22px;
           white-space: nowrap;
-          overflow: hidden;
-          text-overflow: ellipsis;
+        }
+        &[aria-current] {
+          border-bottom-color: var(--color-yellow);
+          background: color-mix(in srgb, var(--color-cream) 9%, transparent);
         }
       }
     }
@@ -2826,6 +2865,10 @@ html[data-scrub] .timecode .track::after {
     margin-top: -24px;
     visibility: hidden;
   }
+  /* The strip's looping copies: the drum loops on its own. */
+  & > li[data-copy] {
+    display: none;
+  }
   & .prog-row {
     grid-template-columns: var(--space-7) minmax(0, 1fr) auto;
     gap: 0;
@@ -2936,6 +2979,11 @@ html[data-scrub] .timecode .track::after {
     padding: calc(var(--about-feet, 40vh) + var(--space-5)) var(--page-margin)
       calc(var(--bar-height) + var(--space-4));
   }
+  /* Short phone: the column starts right under his feet, so the answer keeps three lines. */
+  @media (max-aspect-ratio: 1/1) and (max-height: 740px) {
+    padding-top: calc(var(--about-feet, 40vh) + var(--space-2));
+    padding-bottom: calc(var(--bar-height) + var(--space-2));
+  }
   /* Landscape phone: the column takes the whole height between the bars. */
   @media (max-height: 520px) and (min-aspect-ratio: 1/1) {
     padding: calc(var(--bar-height) + var(--space-2)) var(--page-margin)
@@ -2980,9 +3028,22 @@ html[data-scrub] .timecode .track::after {
   letter-spacing: -0.01em;
   text-transform: uppercase;
   color: var(--text-primary);
-  /* Portrait: sized by the width and the height, so the lines, the field and the picks always fit under him. */
+  /* Elsewhere it is two lines, "Ask me" sharing the first with "Anything". Portrait: three lines, the longest ("about Ettore.", 4.35em) as wide as the column, pulled up over his feet so it reads as his line without hiding him. */
   @media (max-aspect-ratio: 1/1) {
-    font-size: min(11vw, 5.2dvh);
+    position: relative;
+    z-index: 1;
+    /* Three lines: "Ask me" rides up over his legs, so the answer keeps its three lines under them. */
+    margin-top: calc(-1 * var(--space-9));
+    font-size: min((100vw - 2 * var(--page-margin)) / 4.45, 8dvh);
+    /* It crosses his legs: a soft shadow lifts the lettering off him. A filter, because the entrance clips each line and would cut a text shadow square. */
+    filter: drop-shadow(
+      0 var(--space-1) var(--space-3)
+        color-mix(in srgb, var(--color-ink) 30%, transparent)
+    );
+    /* "Ask me" takes a line of its own. A block, not a <br>: the entrance's line split turns every <br> into a break. */
+    & [data-lead] {
+      display: block;
+    }
   }
   /* Landscape phone: one line, so the greeting, the field and the note fit between the bars. */
   @media (max-height: 520px) and (min-aspect-ratio: 1/1) {
@@ -3007,6 +3068,10 @@ html[data-scrub] .timecode .track::after {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+  /* Short portrait: tighter, so the answer keeps three lines. */
+  @media (max-aspect-ratio: 1/1) and (max-height: 740px) {
+    gap: var(--space-3);
+  }
 }
 /* The conversation, in a box that never changes size or place. Each turn (a question with its answer) fills the box from the top; a new one scrolls up over the others, and the earlier ones are above. */
 /* The round button that takes the chat back down to the newest message. */
@@ -3157,10 +3222,31 @@ html[data-scrub] .timecode .track::after {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
-  /* Short screens keep fewer suggestions so the answer has room. */
+  /* Phones: the suggestions share one row that scrolls sideways, so the answer keeps its room. */
   @media (max-height: 860px) and (max-aspect-ratio: 1/1) {
-    & li:nth-child(n + 2) {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    touch-action: pan-x;
+    /* The row runs out into the page margins, where it fades on both sides; at rest the first pill still lines up with the column. */
+    margin-inline: calc(-1 * var(--page-margin));
+    padding-inline: var(--page-margin);
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      var(--color-black) var(--page-margin),
+      var(--color-black) 85%,
+      transparent
+    );
+    &::-webkit-scrollbar {
       display: none;
+    }
+    & li {
+      flex: none;
+    }
+    & li:last-child {
+      padding-inline-end: var(--space-8);
     }
   }
   @media (max-height: 600px) and (max-aspect-ratio: 1/1) {
@@ -3260,8 +3346,7 @@ html[data-scrub] .timecode .track::after {
 }
 /* The robots' own canvas, over the Contact copy; it only shows while the camera is on Contact. Clicks pass through to the keys. */
 @utility contact-front {
-  position: fixed;
-  inset: 0;
+  @apply canvas-frame;
   z-index: 1;
   pointer-events: none;
   /* The canvas wrappers set pointer events inline: every one must still let the click through to the keys. */
@@ -3469,6 +3554,12 @@ html[data-scrub] .timecode .track::after {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2) var(--space-6);
+  /* Phone: the four facts sit in two aligned columns instead of wrapping where they fall. */
+  @media (max-width: 639px) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-4) var(--space-7);
+  }
   & .fact-value {
     @apply type-label uppercase;
     color: var(--text-primary);
@@ -4544,6 +4635,14 @@ html[data-scrub] .timecode .track::after {
   scroll-snap-type: y proximity;
   transform-origin: 50% 40%;
   outline: none;
+  /* Scrolled, the copy fades out before it reaches the navbar, so the two never overlap. */
+  &[data-scrolled] {
+    mask-image: linear-gradient(
+      to bottom,
+      transparent var(--bar-height),
+      var(--color-black) calc(var(--bar-height) + var(--space-6))
+    );
+  }
 }
 /* The corner X, under the navbar. Closes the case study; Esc does the same. */
 @utility case-close {
@@ -4574,8 +4673,7 @@ html[data-scrub] .timecode .track::after {
 }
 /* The Projects crowd's own canvas, over the programme (desktop). It only shows while the camera is on Projects. Clicks pass through. */
 @utility projects-front {
-  position: fixed;
-  inset: 0;
+  @apply canvas-frame;
   z-index: 5;
   pointer-events: none;
   /* The canvas wrapper sets its own `pointer-events: auto` inline; it must never take a click. */

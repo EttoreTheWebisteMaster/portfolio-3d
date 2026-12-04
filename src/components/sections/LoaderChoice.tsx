@@ -1,6 +1,11 @@
 "use client";
 
-import { useState, useSyncExternalStore, type Ref } from "react";
+import {
+  useLayoutEffect,
+  useState,
+  useSyncExternalStore,
+  type Ref,
+} from "react";
 
 import Button from "@/components/ui/Button";
 import { chooseSound, hasSoundChoice, subscribeMuted } from "@/lib/sound";
@@ -20,6 +25,20 @@ export default function LoaderChoice({ ref, onPause }: Props) {
   );
   const [asked, setAsked] = useState(false);
   if (asking && !asked) setAsked(true);
+  // Once pressed, the keys fade in place and the block above them slides down by their room (CSS --fold, phone only).
+  useLayoutEffect(() => {
+    if (!asked || asking) return;
+    const el = document.querySelector<HTMLElement>(".loader-choice");
+    const foot = el?.parentElement;
+    if (!el || !foot) return;
+    const box = getComputedStyle(el);
+    const fold =
+      el.offsetHeight +
+      parseFloat(box.marginTop) +
+      parseFloat(box.marginBottom) +
+      parseFloat(getComputedStyle(foot).rowGap || "0");
+    foot.style.setProperty("--fold", `${fold}px`);
+  }, [asked, asking]);
   if (!asked) return null;
   // Only the keys hold the countdown: the note above them does not.
   const hover = {

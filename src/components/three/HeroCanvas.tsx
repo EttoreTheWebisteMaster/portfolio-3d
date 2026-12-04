@@ -72,13 +72,15 @@ function Driver({ smooth }: Readonly<{ smooth: Progress }>) {
 }
 
 const DPR_MAX = 1.5;
+/** Phones fill a retina screen with the whole effects chain: past this the GPU drops to 30 fps mid-move. */
+const DPR_LOW = 1.25;
 
 /** Drops the pixel ratio when frames run long and gives it back once they have run clean for a good while, so the sharpness always follows what the GPU can carry. */
-function AdaptiveDpr() {
+function AdaptiveDpr({ max }: Readonly<{ max: number }>) {
   const setDpr = useThree(state => state.setDpr);
   const slow = useRef(0);
   const clean = useRef(0);
-  const dpr = useRef(DPR_MAX);
+  const dpr = useRef(max);
   // Every drop makes the next climb wait twice as long, so a GPU that cannot carry the top never flaps between two sizes.
   const wait = useRef(20);
   useFrame((_, dt) => {
@@ -92,8 +94,8 @@ function AdaptiveDpr() {
       clean.current = 0;
       wait.current = Math.min(wait.current * 2, 160);
       setDpr(dpr.current);
-    } else if (clean.current > wait.current && dpr.current < DPR_MAX) {
-      dpr.current = Math.min(DPR_MAX, dpr.current + 0.25);
+    } else if (clean.current > wait.current && dpr.current < max) {
+      dpr.current = Math.min(max, dpr.current + 0.25);
       clean.current = 0;
       setDpr(dpr.current);
     }
@@ -109,6 +111,8 @@ function Rig({
   useFrame(({ camera, clock, size, gl }) => {
     if (!(camera instanceof THREE.PerspectiveCamera)) return;
     gl.toneMappingExposure = exposure(1.1);
+    // Only About's phone frame shifts the lens; every other shot starts from a clean one (Contact's robot canvas has none).
+    if (camera.view?.enabled) camera.clearViewOffset();
     if (onContact()) {
       // The front canvas draws this same frame, so both read one wall clock.
       contactCamera(camera, performance.now() / 1000);
@@ -118,12 +122,11 @@ function Rig({
       walkCamera(camera, size.width, size.height);
       return;
     }
-    if (camera.view?.enabled) camera.clearViewOffset();
     const time = clock.elapsedTime;
     // The opening shot is on the master intro clock, which starts when the visitor gets in.
     const e = reduced ? 1 : introFly();
     const aspect = size.width / size.height;
-    const narrow = aspect < 1 ? 2.2 : 1;
+    const narrow = aspect < 1 ? 1.95 : 1;
     // Squarer than 16:10 (landscape tablets) the name grows against his height: he sits lower so his head clears it.
     const squat = THREE.MathUtils.clamp((1.6 - aspect) / 0.6, 0, 1);
     const t01 = seg(progress.current, BEAT.crane);
@@ -223,13 +226,14 @@ export default function HeroCanvas() {
   return (
     <div className="hero-stage" aria-hidden>
       <Canvas
-        dpr={[1, DPR_MAX]}
+        dpr={[1, low ? DPR_LOW : DPR_MAX]}
         shadows="percentage"
         // Idle behind the loader, so the countdown has the main thread and the GPU to itself.
         frameloop={entered ? "always" : "demand"}
         camera={{ fov: 22, position: [0, 2.4, 24], near: 0.1, far: 80 }}
         gl={{
-          antialias: true,
+          // The effects chain draws into its own buffers and multisamples there: an antialiased canvas would only cost.
+          antialias: false,
           alpha: true,
           powerPreference: "high-performance",
         }}
@@ -253,7 +257,7 @@ export default function HeroCanvas() {
         </Suspense>
         <HeroLight reduced={reduced} low={low} progress={smooth} />
         <HeroEffects low={low} progress={smooth} />
-        <AdaptiveDpr />
+        <AdaptiveDpr max={low ? DPR_LOW : DPR_MAX} />
       </Canvas>
       <CursorTip label="Make Rob dance" />
     </div>

@@ -27,6 +27,8 @@ const LEAVING =
 
 /** Seconds the case study takes to blur and zoom into the screen on its way out. */
 const LEAVE = 0.25;
+/** How long after a link to the next case study the X waits for it (s); past this the route counts as slow and the X works again. */
+const ROUTE_GRACE = 2;
 
 /**
  * The case study as a layer over Projects. It owns the landing, the way out (Esc, the corner X, any link to another page)
@@ -100,9 +102,17 @@ export default function CaseShell({
         ? router.back()
         : router.replace("/projects", { scroll: false });
     const leave = (after?: () => void) => {
-      // Mid-dive the overlay is not on the screen yet: nothing to close.
-      if (caseState.closing || caseState.diving) return;
-      onward.current?.kill();
+      // Mid-dive the overlay is not on the screen yet: nothing to close. Just after a link to the next case study the route is
+      // in flight: closing then would race it and leave Projects half-dived, so the X waits a moment for the next case study.
+      const going = onward.current;
+      if (
+        caseState.closing ||
+        caseState.diving ||
+        (going?.isActive() && going.time() < LEAVE + ROUTE_GRACE)
+      )
+        return;
+      // A slow or failed route no longer holds the X: this page comes back and closes.
+      going?.progress(1).kill();
       caseState.closing = true;
       caseState.after = after ?? null;
       const finish = () => {
@@ -186,12 +196,14 @@ export default function CaseShell({
     e.preventDefault();
     if (caseState.closing) return;
     onward.current?.kill();
+    // The X goes with the page: it cannot be pressed while the next case study is on its way.
+    const away = [scroll.current, root.current?.querySelector(".case-close")];
     onward.current = gsap
       .timeline()
-      .to(scroll.current, { opacity: 0, duration: LEAVE, ease: "none" })
+      .to(away, { opacity: 0, duration: LEAVE, ease: "none" })
       .call(() => router.replace(href, { scroll: false }))
       // Still here seconds later: the other case study never came, so this one is shown again.
-      .to(scroll.current, { opacity: 1, duration: LEAVE, ease: "none" }, "+=8");
+      .to(away, { opacity: 1, duration: LEAVE, ease: "none" }, "+=8");
   };
 
   return (
@@ -203,7 +215,18 @@ export default function CaseShell({
       aria-modal="true"
       aria-label="Case study"
     >
-      <div ref={scroll} className="case-scroll" data-case-scroll tabIndex={-1}>
+      <div
+        ref={scroll}
+        className="case-scroll"
+        data-case-scroll
+        tabIndex={-1}
+        onScroll={e =>
+          e.currentTarget.toggleAttribute(
+            "data-scrolled",
+            e.currentTarget.scrollTop > 8
+          )
+        }
+      >
         {children}
       </div>
       <button
