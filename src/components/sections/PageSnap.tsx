@@ -103,6 +103,11 @@ export default function PageSnap() {
 
     // Swallow trackpad momentum before listening again, and give the keyboard back a place to be.
     const release = () => {
+      // The page heights may have changed under the move (a phone's toolbar folding away): land on the page's real top.
+      if (Math.abs(window.scrollY - top(index)) > 1) {
+        window.scrollTo(0, top(index));
+        publishScroll();
+      }
       hold?.kill();
       hold = gsap.delayedCall(0.4, () => {
         busy = false;
@@ -250,17 +255,8 @@ export default function PageSnap() {
     // Resizing keeps the journey where it is: the position is re-applied to the new page heights.
     const onResize = () => {
       measure();
-      // A move in flight aims at the old heights: drop it and land where it was heading, which the address already names.
-      if (busy) {
-        const cutting = !!cutTl?.isActive();
-        stop();
-        busy = false;
-        window.scrollTo(0, top(index));
-        publishScroll();
-        if (cutting)
-          window.dispatchEvent(new CustomEvent(CUT_EVENT, { detail: index }));
-        return;
-      }
+      // A move in flight plays on (a phone's toolbar folds away mid-swipe all the time): it lands on the new heights when it ends.
+      if (busy) return;
       const j = journey.current;
       const at = Math.floor(j);
       if (j > at && at + 1 < pages.length) {
@@ -280,8 +276,9 @@ export default function PageSnap() {
 
     // Wheel and touch over a scrolling box belong to the box: they never reach the page snapper, so the list scrolls freely.
     // (The observer's own `ignore` resolves its elements once, so a list that mounts later was left out.)
-    // The menu, the volume key and a project drum with rows to turn always keep them; a list only while it has something to scroll, so an empty panel never traps a swipe.
-    const HELD = ".menu-overlay, .sound-toggle, .projects-index:has(li + li)";
+    // The menu, the volume key, a project drum with rows to turn and the suggestion row always keep them; a list only while it has something to scroll, so an empty panel never traps a swipe.
+    const HELD =
+      ".menu-overlay, .sound-toggle, .projects-index:has(li + li), .ask-picks";
     const LISTS = ".chat, .about-ask";
     const box = (e: Event) => {
       if (!(e.target instanceof Element)) return null;

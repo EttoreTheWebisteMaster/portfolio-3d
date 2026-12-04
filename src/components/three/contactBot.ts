@@ -10,7 +10,8 @@ import { warm } from "./Warmup";
 /** Walking pace (units/s), picked at random for each walk; where it counts as arrived; and the root's height above the floor when the feet stand on it. */
 const PACE = [0.8, 1] as const;
 const ARRIVE = 0.05;
-const ROOT_Y = 0.05;
+/** The body is centred on the root: the root stands half a body (0.43 tall) up. */
+const ROOT_Y = 0.215;
 /** Depth (world z) that splits the floor: a robot nearer than this is drawn by the canvas over the copy, a farther one by the canvas behind it. */
 const FRONT_Z = -3.5;
 /** Depths between which a robot fades into the dark: fully there at the first, gone at the second. So one walking away melts into the black instead of vanishing. */

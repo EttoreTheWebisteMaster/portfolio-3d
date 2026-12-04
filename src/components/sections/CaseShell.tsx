@@ -100,8 +100,10 @@ export default function CaseShell({
         ? router.back()
         : router.replace("/projects", { scroll: false });
     const leave = (after?: () => void) => {
-      // Mid-dive the overlay is not on the screen yet: nothing to close.
-      if (caseState.closing || caseState.diving) return;
+      // Mid-dive the overlay is not on the screen yet: nothing to close. On its way to the next case study the route is already
+      // in flight: closing now would race it and leave Projects half-dived, so the X waits for the next case study (or the fallback).
+      if (caseState.closing || caseState.diving || onward.current?.isActive())
+        return;
       onward.current?.kill();
       caseState.closing = true;
       caseState.after = after ?? null;
@@ -186,12 +188,14 @@ export default function CaseShell({
     e.preventDefault();
     if (caseState.closing) return;
     onward.current?.kill();
+    // The X goes with the page: it cannot be pressed while the next case study is on its way.
+    const away = [scroll.current, root.current?.querySelector(".case-close")];
     onward.current = gsap
       .timeline()
-      .to(scroll.current, { opacity: 0, duration: LEAVE, ease: "none" })
+      .to(away, { opacity: 0, duration: LEAVE, ease: "none" })
       .call(() => router.replace(href, { scroll: false }))
       // Still here seconds later: the other case study never came, so this one is shown again.
-      .to(scroll.current, { opacity: 1, duration: LEAVE, ease: "none" }, "+=8");
+      .to(away, { opacity: 1, duration: LEAVE, ease: "none" }, "+=8");
   };
 
   return (
@@ -203,7 +207,18 @@ export default function CaseShell({
       aria-modal="true"
       aria-label="Case study"
     >
-      <div ref={scroll} className="case-scroll" data-case-scroll tabIndex={-1}>
+      <div
+        ref={scroll}
+        className="case-scroll"
+        data-case-scroll
+        tabIndex={-1}
+        onScroll={e =>
+          e.currentTarget.toggleAttribute(
+            "data-scrolled",
+            e.currentTarget.scrollTop > 8
+          )
+        }
+      >
         {children}
       </div>
       <button

@@ -7,7 +7,7 @@ import { EMAIL, GITHUB, LINKEDIN } from "@/lib/contact";
 
 const RESET_MS = 5000;
 
-/** The three actions. Send email opens the mail app; the key confirms with a check, and a line below says where the mail is going. */
+/** The three actions. Email opens the mail app; the key keeps its label, and a line below says where the mail is going. */
 export default function ContactActions() {
   const [sent, setSent] = useState(false);
   const timer = useRef<number>(0);
@@ -22,13 +22,8 @@ export default function ContactActions() {
   return (
     <div className="contact-actions">
       <div className="contact-buttons">
-        <Button
-          size="xl"
-          href={`mailto:${EMAIL}`}
-          onClick={send}
-          data-sent={sent}
-        >
-          {sent ? "Sent ✓" : "Send email"}
+        <Button size="xl" href={`mailto:${EMAIL}`} onClick={send}>
+          Email
         </Button>
         <Button size="xl" variant="secondary" href={LINKEDIN} external>
           LinkedIn
@@ -38,7 +33,7 @@ export default function ContactActions() {
         </Button>
       </div>
       <p role="status" data-on={sent} className="contact-status">
-        {sent && `Sending mail to ${EMAIL}`}
+        {sent && `Sending email to ${EMAIL}`}
       </p>
     </div>
   );

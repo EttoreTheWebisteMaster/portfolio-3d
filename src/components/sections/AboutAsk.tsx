@@ -67,9 +67,25 @@ export default function AboutAsk() {
     if (last > 0) scrollToNewest();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [last]);
+  // An answer taller than the box: as it types on, the chat follows its last line, unless the visitor has scrolled up.
+  const follow = () => {
+    const el = chat.current;
+    const turn = newest();
+    const answer = turn?.querySelector<HTMLElement>(".chat-answer");
+    if (!el || !turn || !answer || !reply || away) return;
+    const end = answer.offsetTop + answer.offsetHeight - el.clientHeight;
+    if (end > el.scrollTop)
+      el.scrollTo({
+        top: Math.max(turn.offsetTop, end),
+        behavior: reduced() ? "auto" : "smooth",
+      });
+  };
   // Measured when the messages change, not on every typed letter (a forced layout per frame stutters the greeting).
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  useLayoutEffect(sync, [last, Math.floor(shown / 16)]);
+  useLayoutEffect(() => {
+    follow();
+    sync();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [last, Math.floor(shown / 16)]);
 
   useEffect(() => {
     if (!reply) return;
@@ -148,13 +164,16 @@ export default function AboutAsk() {
         <ChatJump show={away} onJump={scrollToNewest} />
       </div>
 
+      {/* Chrome on iOS tags forms and fields before React hydrates: not a real mismatch. */}
       <form
+        suppressHydrationWarning
         onSubmit={submit}
         data-fx="item"
         data-depth="0.2"
         className="fx ask-line"
       >
         <Input
+          suppressHydrationWarning
           value={value}
           onChange={e => setValue(e.target.value)}
           placeholder="Type your question"

@@ -73,9 +73,11 @@ export default function RootLayout({
   // Start the robot downloading with the HTML, before any script runs.
   preload(MODEL_URL, { as: "fetch", crossOrigin: "anonymous" });
   return (
+    // Chrome on iOS stamps its own attributes on the page before React hydrates.
     <html
       lang="en"
       data-loading=""
+      suppressHydrationWarning
       className={`${marquee.variable} ${poster.variable} ${reading.variable} ${pencil.variable} ${feelingPoster.variable} ${feelingReading.variable} ${infnFace.variable}`}
     >
       <body>

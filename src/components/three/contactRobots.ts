@@ -45,6 +45,9 @@ export default class Crowd {
 
   constructor(gltf: GLTF) {
     const box = new THREE.Box3().setFromObject(gltf.scene);
+    // The shared model may already stand in another set: measure it where its clones are placed (its parent's space), or every body is drawn off its root and its shadow.
+    if (gltf.scene.parent)
+      box.applyMatrix4(gltf.scene.parent.matrixWorld.clone().invert());
     const size = box.getSize(new THREE.Vector3());
     const centre = box.getCenter(new THREE.Vector3());
     const scale = HEIGHT / size.y;
