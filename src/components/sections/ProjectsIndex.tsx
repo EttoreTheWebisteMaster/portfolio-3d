@@ -42,20 +42,18 @@ const strip = () => window.matchMedia("(max-aspect-ratio: 1/1)").matches;
 const COPIES = [-1, 0, 1] as const;
 const REAL = "li:not([data-copy])";
 
-/** The strip's width of one whole list: scrolling by it lands on the same picture. */
-const lap = (el: HTMLElement) => {
+/** Keeps the middle of the strip on the real list: past either end of it, the strip jumps a whole list's width back, onto the same picture. */
+const loop = (el: HTMLElement) => {
   const first = el.querySelector<HTMLElement>(REAL);
   const copy = el.firstElementChild as HTMLElement | null;
-  return first && copy ? first.offsetLeft - copy.offsetLeft : 0;
+  if (!first || !copy) return;
+  const w = first.offsetLeft - copy.offsetLeft;
+  const mid = el.scrollLeft + el.clientWidth / 2;
+  if (mid < first.offsetLeft) el.scrollLeft += w;
+  else if (mid >= first.offsetLeft + w) el.scrollLeft -= w;
 };
-
-/** Keeps the strip on its middle list: half a lap out either way, it jumps a whole lap back, onto the same picture. */
-const loop = (el: HTMLElement) => {
-  const w = lap(el);
-  if (!w) return;
-  if (el.scrollLeft < w / 2) el.scrollLeft += w;
-  else if (el.scrollLeft > w * 1.5) el.scrollLeft -= w;
-};
+/** The strip has stopped this long: it may jump a lap without cutting a fling short. */
+const SETTLE = 120;
 
 /** The programme: a drum that loops from three projects up. The selected project always sits in the middle; scroll, swipe, the arrow keys or a click turn it. On a portrait screen it is a free-scrolling strip instead. */
 export default function ProjectsIndex({ active, onPick }: Readonly<Props>) {
@@ -68,6 +66,9 @@ export default function ProjectsIndex({ active, onPick }: Readonly<Props>) {
   const pick = useRef(onPick);
   /** The strip has been placed once: later moves glide, the first one does not. */
   const placed = useRef(false);
+  /** The strip is gliding to a pick: no lap jump until it lands, or the jump would stop it half way. */
+  const gliding = useRef(false);
+  const settle = useRef(0);
   // The window listeners below read the latest selection and handler from here.
   useEffect(() => {
     now.current = active;
@@ -83,7 +84,7 @@ export default function ProjectsIndex({ active, onPick }: Readonly<Props>) {
         clearProps: "transform,opacity,visibility",
         "--near": 0,
       });
-      loop(el);
+      if (!gliding.current) loop(el);
       return;
     }
     el.querySelectorAll<HTMLElement>(REAL).forEach((li, i) => {
@@ -112,23 +113,43 @@ export default function ProjectsIndex({ active, onPick }: Readonly<Props>) {
       onComplete: render,
     });
     if (reduced.matches) render();
-    // The strip centres the picked project (the copy of it nearest the middle), with its neighbours either side.
+    // The strip centres the picked project, with its neighbours either side: the row that has the focus (the keys move it on
+    // the real list), else the copy of it nearest the middle.
     const el = list.current;
     if (!el || !strip()) return;
     const mid = el.scrollLeft + el.clientWidth / 2;
-    const row = Array.from(
-      el.querySelectorAll<HTMLElement>(`[data-row="${active}"]`),
-      b => b.parentElement as HTMLElement
-    ).sort(
-      (a, b) =>
-        Math.abs(a.offsetLeft + a.offsetWidth / 2 - mid) -
-        Math.abs(b.offsetLeft + b.offsetWidth / 2 - mid)
-    )[0];
+    const focused = el.querySelector<HTMLElement>(
+      `[data-row="${active}"]:focus`
+    );
+    const row = focused
+      ? (focused.parentElement as HTMLElement)
+      : Array.from(
+          el.querySelectorAll<HTMLElement>(`[data-row="${active}"]`),
+          b => b.parentElement as HTMLElement
+        ).sort(
+          (a, b) =>
+            Math.abs(a.offsetLeft + a.offsetWidth / 2 - mid) -
+            Math.abs(b.offsetLeft + b.offsetWidth / 2 - mid)
+        )[0];
     if (!row) return;
-    el.scrollTo({
-      left: row.offsetLeft - (el.clientWidth - row.offsetWidth) / 2,
-      behavior: reduced.matches || !placed.current ? "instant" : "smooth",
-    });
+    const left = row.offsetLeft - (el.clientWidth - row.offsetWidth) / 2;
+    const land = () => {
+      gliding.current = false;
+      loop(el);
+    };
+    if (reduced.matches || !placed.current) {
+      el.scrollLeft = left;
+      land();
+    } else {
+      gliding.current = true;
+      gsap.to(el, {
+        scrollTo: { x: left, autoKill: true, onAutoKill: land },
+        duration: 0.5,
+        ease: "power3.out",
+        overwrite: true,
+        onComplete: land,
+      });
+    }
     placed.current = true;
   }, [active]);
 
@@ -138,9 +159,12 @@ export default function ProjectsIndex({ active, onPick }: Readonly<Props>) {
     redo();
     window.addEventListener("resize", redo);
     const p = pos.current;
+    const el = list.current;
     return () => {
       window.removeEventListener("resize", redo);
       gsap.killTweensOf(p);
+      if (el) gsap.killTweensOf(el);
+      window.clearTimeout(settle.current);
     };
   }, []);
 
@@ -233,7 +257,12 @@ export default function ProjectsIndex({ active, onPick }: Readonly<Props>) {
       <ul
         ref={list}
         className="projects-index"
-        onScroll={e => loop(e.currentTarget)}
+        onScroll={e => {
+          const el = e.currentTarget;
+          window.clearTimeout(settle.current);
+          if (!gliding.current)
+            settle.current = window.setTimeout(() => loop(el), SETTLE);
+        }}
         aria-label="All projects"
         onKeyDown={e => {
           const dir =
@@ -262,6 +291,8 @@ export default function ProjectsIndex({ active, onPick }: Readonly<Props>) {
               <button
                 type="button"
                 tabIndex={copy === 0 ? undefined : -1}
+                // A copy is clicked, never focused: focus inside an aria-hidden row is hidden from a screen reader.
+                onMouseDown={copy === 0 ? undefined : e => e.preventDefault()}
                 data-row={i}
                 className="prog-row"
                 aria-current={i === active ? "true" : undefined}

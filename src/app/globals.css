@@ -123,6 +123,14 @@
   --text-lead--line-height: 1.45;
   --text-body: 17px;
   --text-body--line-height: 1.55;
+  --text-body-s: 15px;
+  --text-body-s--line-height: 1.55;
+  /* The hero name stacked on two lines (phone): the lines close up. */
+  --leading-stacked: 0.82;
+  /* The loader's countdown on a phone: between these sizes, whatever height the foot leaves it. */
+  --dial-min: 120px;
+  --dial-max: 200px;
+  --dial-room: 490px;
   --text-small: 14px;
   --text-small--line-height: 1.5;
   --text-subtitle: 22px;
@@ -1900,10 +1908,9 @@ html[data-scrub] .timecode .track::after {
   }
   /* Phone: the countdown sits on the centre line, where the panes part, sized to the height left above the foot. */
   @media (max-width: 639px) {
-    --dial: clamp(120px, 100dvh - 490px, 200px);
+    --dial: clamp(var(--dial-min), 100dvh - var(--dial-room), var(--dial-max));
     & .leader {
       width: var(--dial);
-      transition: translate 400ms var(--ease-cinema);
     }
     & .leader b {
       font-size: calc(var(--dial) * 0.38);
@@ -1912,6 +1919,10 @@ html[data-scrub] .timecode .track::after {
     &:has(.loader-choice:not([data-chosen])) .leader {
       translate: 0
         calc(var(--bar-height) + var(--space-6) + var(--dial) / 2 - 50dvh);
+    }
+    /* Only the press glides it: placed when the keys first appear, it moves at once. */
+    &:has(.loader-choice[data-chosen]) .leader {
+      transition: translate 400ms var(--ease-cinema);
     }
   }
   @media (max-width: 639px) and (prefers-reduced-motion: reduce) {
@@ -2037,8 +2048,17 @@ html[data-scrub] .timecode .track::after {
         order: 1;
         margin-block: var(--space-4);
       }
-      & .loader-choice[data-chosen] {
-        margin-block: 0;
+      /* A pressed key: the progress and the name slide down over the faded keys (LoaderChoice measures --fold). */
+      & .loader-info > :not(:last-child) {
+        transition: translate 400ms var(--ease-cinema);
+      }
+      &:has(.loader-choice[data-chosen]) .loader-info > :not(:last-child) {
+        translate: 0 var(--fold, 0);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        & .loader-info > :not(:last-child) {
+          transition: none;
+        }
       }
       & .loader-info > :last-child {
         order: 2;
@@ -2082,19 +2102,8 @@ html[data-scrub] .timecode .track::after {
     );
     transition: none;
   }
-  /* Phone: a pressed key folds its block away, so the foot sinks clear of the countdown on the centre line. */
   @media (max-width: 639px) {
     width: 100%;
-    max-height: var(--space-11);
-    transition:
-      opacity 300ms var(--ease-cinema),
-      visibility 300ms,
-      max-height 400ms var(--ease-cinema),
-      margin 400ms var(--ease-cinema);
-    &[data-chosen] {
-      max-height: 0;
-      overflow: hidden;
-    }
   }
   @media (max-height: 520px) {
     width: min(240px, 100%);
@@ -2318,7 +2327,7 @@ html[data-scrub] .timecode .track::after {
     top: calc(var(--bar-height) + var(--space-4));
     /* "ETTORE" spans the page from margin to margin (its width is 2.64em). */
     font-size: min((100vw - 2 * var(--page-margin)) / 2.7, 17dvh);
-    line-height: 0.82;
+    line-height: var(--leading-stacked);
     white-space: normal;
   }
 }
@@ -2445,7 +2454,7 @@ html[data-scrub] .timecode .track::after {
     font-size: 16px;
   }
   @media (max-width: 639px) {
-    font-size: 15px;
+    font-size: var(--text-body-s);
   }
 }
 @utility hero-actions {
@@ -3019,11 +3028,7 @@ html[data-scrub] .timecode .track::after {
   letter-spacing: -0.01em;
   text-transform: uppercase;
   color: var(--text-primary);
-  /* Elsewhere the headline is two lines: "Ask me" shares the first with "Anything". */
-  & br:first-of-type {
-    display: none;
-  }
-  /* Portrait: three lines, the longest ("about Ettore.", 4.35em) as wide as the column, pulled up over his feet so it reads as his line without hiding him. */
+  /* Elsewhere it is two lines, "Ask me" sharing the first with "Anything". Portrait: three lines, the longest ("about Ettore.", 4.35em) as wide as the column, pulled up over his feet so it reads as his line without hiding him. */
   @media (max-aspect-ratio: 1/1) {
     position: relative;
     z-index: 1;
@@ -3035,8 +3040,9 @@ html[data-scrub] .timecode .track::after {
       0 var(--space-1) var(--space-3)
         color-mix(in srgb, var(--color-ink) 30%, transparent)
     );
-    & br:first-of-type {
-      display: inline;
+    /* "Ask me" takes a line of its own. A block, not a <br>: the entrance's line split turns every <br> into a break. */
+    & [data-lead] {
+      display: block;
     }
   }
   /* Landscape phone: one line, so the greeting, the field and the note fit between the bars. */

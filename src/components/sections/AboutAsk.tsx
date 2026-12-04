@@ -32,6 +32,9 @@ export default function AboutAsk() {
   const [away, setAway] = useState(false);
   const timer = useRef<number>(0);
   const chat = useRef<HTMLDivElement>(null);
+  /** The visitor scrolled up while an answer types: the chat stops following it until they are back at its end. */
+  const held = useRef(false);
+  const lastTop = useRef(0);
 
   // He says hello as he rises into the cut.
   useEffect(() => onGreet(() => setReply(GREETING)), []);
@@ -61,9 +64,14 @@ export default function AboutAsk() {
     el.style.setProperty("--fade-top", `${Math.min(above, 28)}px`);
     el.style.setProperty("--fade-bottom", `${Math.min(below, 28)}px`);
     setAway(top - el.scrollTop > 24);
+    // Following only ever scrolls down: any move up is the visitor's.
+    if (el.scrollTop < lastTop.current - 1) held.current = true;
+    else if (below <= 4) held.current = false;
+    lastTop.current = el.scrollTop;
   };
   // A new message goes up and fills the chat; the earlier ones are above it.
   useLayoutEffect(() => {
+    held.current = false;
     if (last > 0) scrollToNewest();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [last]);
@@ -72,7 +80,7 @@ export default function AboutAsk() {
     const el = chat.current;
     const turn = newest();
     const answer = turn?.querySelector<HTMLElement>(".chat-answer");
-    if (!el || !turn || !answer || !reply || away) return;
+    if (!el || !turn || !answer || !reply || away || held.current) return;
     const end = answer.offsetTop + answer.offsetHeight - el.clientHeight;
     if (end > el.scrollTop)
       el.scrollTo({

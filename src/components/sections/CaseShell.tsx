@@ -27,6 +27,8 @@ const LEAVING =
 
 /** Seconds the case study takes to blur and zoom into the screen on its way out. */
 const LEAVE = 0.25;
+/** How long after a link to the next case study the X waits for it (s); past this the route counts as slow and the X works again. */
+const ROUTE_GRACE = 2;
 
 /**
  * The case study as a layer over Projects. It owns the landing, the way out (Esc, the corner X, any link to another page)
@@ -100,11 +102,17 @@ export default function CaseShell({
         ? router.back()
         : router.replace("/projects", { scroll: false });
     const leave = (after?: () => void) => {
-      // Mid-dive the overlay is not on the screen yet: nothing to close. On its way to the next case study the route is already
-      // in flight: closing now would race it and leave Projects half-dived, so the X waits for the next case study (or the fallback).
-      if (caseState.closing || caseState.diving || onward.current?.isActive())
+      // Mid-dive the overlay is not on the screen yet: nothing to close. Just after a link to the next case study the route is
+      // in flight: closing then would race it and leave Projects half-dived, so the X waits a moment for the next case study.
+      const going = onward.current;
+      if (
+        caseState.closing ||
+        caseState.diving ||
+        (going?.isActive() && going.time() < LEAVE + ROUTE_GRACE)
+      )
         return;
-      onward.current?.kill();
+      // A slow or failed route no longer holds the X: this page comes back and closes.
+      going?.progress(1).kill();
       caseState.closing = true;
       caseState.after = after ?? null;
       const finish = () => {

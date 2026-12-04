@@ -256,7 +256,14 @@ export default function PageSnap() {
     const onResize = () => {
       measure();
       // A move in flight plays on (a phone's toolbar folds away mid-swipe all the time): it lands on the new heights when it ends.
-      if (busy) return;
+      // Already landed and only holding off the momentum: the page it landed on keeps its top.
+      if (busy) {
+        if (!gsap.isTweening(window) && !cutTl?.isActive()) {
+          window.scrollTo(0, top(index));
+          publishScroll();
+        }
+        return;
+      }
       const j = journey.current;
       const at = Math.floor(j);
       if (j > at && at + 1 < pages.length) {
@@ -276,9 +283,22 @@ export default function PageSnap() {
 
     // Wheel and touch over a scrolling box belong to the box: they never reach the page snapper, so the list scrolls freely.
     // (The observer's own `ignore` resolves its elements once, so a list that mounts later was left out.)
-    // The menu, the volume key, a project drum with rows to turn and the suggestion row always keep them; a list only while it has something to scroll, so an empty panel never traps a swipe.
-    const HELD =
-      ".menu-overlay, .sound-toggle, .projects-index:has(li + li), .ask-picks";
+    // The menu, the volume key and a project drum with rows to turn always keep them; a list only while it has something to scroll, so an empty panel never traps a swipe.
+    const HELD = ".menu-overlay, .sound-toggle, .projects-index:has(li + li)";
+    // Rows that scroll sideways (the suggestions, the phone's project strip) keep only sideways gestures: an up or down one still turns the page.
+    const SIDEWAYS = ".ask-picks, .projects-index";
+    const sideways = (e: Event) => {
+      const el =
+        e.target instanceof Element
+          ? e.target.closest<HTMLElement>(SIDEWAYS)
+          : null;
+      // Only while it is a scrolling row (the desktop drum overflows too, but turns under the wheel).
+      return (
+        !!el &&
+        getComputedStyle(el).overflowX === "auto" &&
+        el.scrollWidth > el.clientWidth
+      );
+    };
     const LISTS = ".chat, .about-ask";
     const box = (e: Event) => {
       if (!(e.target instanceof Element)) return null;
@@ -289,11 +309,35 @@ export default function PageSnap() {
         list = list.parentElement?.closest<HTMLElement>(LISTS) ?? null;
       return list;
     };
-    const keep = (e: Event) => {
+    // A touch on a sideways row is told apart by its first few pixels of travel.
+    let from = { x: 0, y: 0 };
+    let axis: "x" | "y" | null = null;
+    const keep = (e: TouchEvent) => {
+      if (sideways(e)) {
+        const t = e.touches[0];
+        if (e.type === "touchstart" && t) {
+          from = { x: t.clientX, y: t.clientY };
+          axis = null;
+          // The press reaches the observer, so an up or down swipe that follows still counts from here.
+          return;
+        }
+        if (e.type === "touchmove" && t && !axis) {
+          const dx = Math.abs(t.clientX - from.x);
+          const dy = Math.abs(t.clientY - from.y);
+          if (Math.max(dx, dy) > 6) axis = dx > dy ? "x" : "y";
+        }
+        if (axis !== "y") e.stopPropagation();
+        return;
+      }
       if (box(e)) e.stopPropagation();
     };
     // The wheel scrolls the box itself, so it moves whatever else is listening on the page.
     const spin = (e: WheelEvent) => {
+      // Sideways: the row scrolls itself. Up or down: on to the page.
+      if (sideways(e)) {
+        if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) e.stopPropagation();
+        return;
+      }
       const el = box(e);
       if (!el) return;
       e.stopPropagation();
