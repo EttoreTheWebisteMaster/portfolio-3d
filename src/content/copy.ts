@@ -177,11 +177,9 @@ export const ui = {
     modelCredit: "Robot model by Quaternius, CC0.",
   },
   errors: {
-    notFound: "Page not found",
-    notFoundBody: "That page doesn’t exist.",
+    notFound: "Nothing to see here",
     home: "Go to the home page",
-    broke: "Something broke",
-    brokeBody: "This page failed to load.",
+    broke: "Ooops, something broke…",
     retry: "Try again",
   },
 } as const;
