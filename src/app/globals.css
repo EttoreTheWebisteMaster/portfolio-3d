@@ -3232,6 +3232,17 @@ html[data-scrub] .timecode .track::after {
   &:focus-within {
     background: color-mix(in srgb, var(--color-cream) 85%, transparent);
   }
+  /* No typed questions left today: the field sinks away and the suggestions stay. An animation beats the scene's inline styles. */
+  &[data-leaving] {
+    animation: ask-out 320ms var(--ease-cinema) forwards;
+    pointer-events: none;
+  }
+}
+@keyframes ask-out {
+  to {
+    opacity: 0;
+    transform: translateY(var(--space-3));
+  }
 }
 @utility ask-input {
   font-size: var(--text-body);

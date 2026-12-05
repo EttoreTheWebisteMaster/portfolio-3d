@@ -1,17 +1,17 @@
 "use client";
 
 import { Input } from "@headlessui/react";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 
 import Button from "@/components/ui/Button";
-import {
-  answerFor,
-  asking,
-  GREETING,
-  markAsked,
-  match,
-  onGreet,
-} from "@/lib/interview";
+import { askedToday, askRob, CAP } from "@/lib/askRob";
+import { asking, GREETING, markAsked, match, onGreet } from "@/lib/interview";
 import { type Line, turnsOf } from "@/lib/chatTurns";
 import { play } from "@/lib/sound";
 import { usePicks } from "@/lib/usePicks";
@@ -19,6 +19,8 @@ import { usePicks } from "@/lib/usePicks";
 import ChatJump from "./ChatJump";
 import { ui } from "@/content/copy";
 import { rob } from "@/content/faq";
+
+const noop = () => () => {};
 
 /** Characters per second a line types on at. */
 const SPEED = 40;
@@ -30,6 +32,13 @@ export default function AboutAsk() {
   const [reply, setReply] = useState("");
   const [shown, setShown] = useState(0);
   const { picks, leaving, retire } = usePicks();
+  /** Waiting for Gemini: a caret holds the answer's place. */
+  const [thinking, setThinking] = useState(false);
+  /** The question field: it fades out once no typed questions are left today; the suggestions stay. */
+  const [field, setField] = useState<"open" | "leaving" | "gone">("open");
+  const ask = useRef<AbortController>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const pickList = useRef<HTMLUListElement>(null);
   /** Scrolled up from the newest message: the round button to go back down shows. */
   const [away, setAway] = useState(false);
   const timer = useRef<number>(0);
@@ -40,10 +49,19 @@ export default function AboutAsk() {
 
   // He says hello as he rises into the cut.
   useEffect(() => onGreet(() => setReply(GREETING)), []);
+  useEffect(() => () => ask.current?.abort(), []);
+  /** Used up on an earlier visit today; the server cannot know, so it renders the field. */
+  const spentBefore = useSyncExternalStore(
+    noop,
+    () => askedToday() >= CAP,
+    () => false
+  );
 
   const lines: Line[] = reply
     ? [...log, { from: "rob", text: reply.slice(0, shown), live: true }]
-    : log;
+    : thinking
+      ? [...log, { from: "rob", text: "", live: true }]
+      : log;
   const turns = turnsOf(lines);
   const last = turns.length - 1;
   const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -101,11 +119,15 @@ export default function AboutAsk() {
     if (!reply) return;
     const start = performance.now();
     asking.speaking = true;
+    let said = 0;
     const tick = () => {
       const n = Math.min(
         reply.length,
         Math.floor(((performance.now() - start) / 1000) * SPEED)
       );
+      // He says a robot syllable on every word as they type on.
+      if (/\s/.test(reply.slice(said, n))) play("chirp");
+      said = n;
       setShown(n);
       if (n < reply.length) {
         timer.current = requestAnimationFrame(tick);
@@ -124,26 +146,50 @@ export default function AboutAsk() {
     };
   }, [reply]);
 
-  const send = (question: string, answer: string, id?: string) => {
+  /** The question joins the conversation; one asked mid-answer finishes that answer first. */
+  const post = (question: string, id?: string) => {
     markAsked();
     play("pop");
-    // A question asked mid-answer finishes that answer first.
     setLog(lines => [
       ...lines,
       ...(reply ? [{ from: "rob" as const, text: reply }] : []),
       { from: "you", text: question },
     ]);
     setShown(0);
-    setReply(answer);
+    setReply("");
     if (id) retire(id);
   };
 
-  const submit = (e: React.FormEvent) => {
+  const send = (question: string, answer: string, id?: string) => {
+    if (thinking) return;
+    post(question, id);
+    setReply(answer);
+  };
+
+  /** No typed questions left: the field fades out, and focus moves to the suggestions if it was in the field. */
+  const close = () => {
+    if (document.activeElement === input.current)
+      pickList.current?.querySelector("button")?.focus();
+    setField(reduced() ? "gone" : "leaving");
+  };
+
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const text = value.trim();
-    if (!text) return;
-    send(text, answerFor(text), match(text)?.id);
+    if (!text || thinking || field !== "open") return;
+    const history = reply
+      ? [...log, { from: "rob" as const, text: reply }]
+      : log;
     setValue("");
+    post(text, match(text)?.id);
+    setThinking(true);
+    ask.current = new AbortController();
+    const result = await askRob(text, history, ask.current.signal);
+    if (!result) return;
+    setThinking(false);
+    setReply(result.answer);
+    if (result.failed) setValue(text);
+    if (result.spent) close();
   };
 
   return (
@@ -175,29 +221,35 @@ export default function AboutAsk() {
       </div>
 
       {/* Chrome on iOS tags forms and fields before React hydrates: not a real mismatch. */}
-      <form
-        suppressHydrationWarning
-        onSubmit={submit}
-        data-fx="item"
-        data-depth="0.2"
-        className="fx ask-line"
-      >
-        <Input
+      {(field === "leaving" || (field === "open" && !spentBefore)) && (
+        <form
           suppressHydrationWarning
-          value={value}
-          onChange={e => setValue(e.target.value)}
-          placeholder={ui.about.placeholder}
-          aria-label={ui.about.field}
-          autoComplete="off"
-          maxLength={120}
-          className="ask-input"
-        />
-        <Button type="submit" variant="key" arrow aria-label={ui.about.send}>
-          {ui.about.ask}
-        </Button>
-      </form>
+          onSubmit={submit}
+          onAnimationEnd={e => e.target === e.currentTarget && setField("gone")}
+          data-leaving={field === "leaving" || undefined}
+          data-fx="item"
+          data-depth="0.2"
+          className="ask-line fx"
+        >
+          <Input
+            ref={input}
+            suppressHydrationWarning
+            value={value}
+            onChange={e => setValue(e.target.value)}
+            placeholder={ui.about.placeholder}
+            aria-label={ui.about.field}
+            autoComplete="off"
+            maxLength={120}
+            className="ask-input"
+          />
+          <Button type="submit" variant="key" arrow aria-label={ui.about.send}>
+            {ui.about.ask}
+          </Button>
+        </form>
+      )}
 
       <ul
+        ref={pickList}
         data-fx="stack"
         data-depth="0.12"
         className="fx ask-picks"

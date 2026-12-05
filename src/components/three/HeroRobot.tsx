@@ -19,6 +19,7 @@ import {
 } from "@/lib/journey";
 
 import withMeshopt from "./withMeshopt";
+import { gesture, makeGestures, undoGestures } from "./talkGestures";
 import { rimLit } from "./crowdLight";
 import { FLOOR_Y } from "./HeroLight";
 import {
@@ -150,6 +151,11 @@ export default function HeroRobot({
   }, [gltf]);
   const reduced = useRef(false);
   const look = useRef(0);
+  /** How much he is talking, eased in and out around each answer. */
+  const talk = useRef(0);
+  const gestures = useMemo(() => makeGestures(gltf.scene), [gltf]);
+  /** The brow lift of the phrase he is saying. */
+  const emphasis = useRef(0);
   const offset = useRef({ x: 0, y: 0 });
   const waved = useRef(false);
   const oneShot = useRef<THREE.AnimationAction | null>(null);
@@ -297,9 +303,10 @@ export default function HeroRobot({
 
     // Take last frame's head offset back out first: a bone the clip does not key would otherwise keep adding it up and spin.
     if (head) turnHead(head, -offset.current.y, -offset.current.x);
+    if (gestures) undoGestures(gestures);
     mixer.update(dt);
     // After the mixer: the clips key the face morphs too (Wave flashes its own expression), so our eased mood must have the last word.
-    setBrows(faces, mood.current[0], mood.current[1]);
+    setBrows(faces, mood.current[0] + emphasis.current, mood.current[1]);
     if (head) {
       // His head follows the cursor on top of the animated pose (applied after the mixer, which rewrites the bones each frame).
       // It lets go while he waves or dances and as he turns away.
@@ -315,8 +322,22 @@ export default function HeroRobot({
       // A nod when a question is sent.
       const since = performance.now() / 1000 - asking.sentAt;
       const nod = since < 0.6 ? Math.sin((Math.PI * since) / 0.6) * 0.18 : 0;
-      offset.current.y = pointer.x * 0.5 * look.current - 0.12 * settled;
-      offset.current.x = pointer.y * 0.3 * look.current + nod * settled;
+      // While an answer types on he talks: a soft speech rhythm in the head (two beats, sinusoidal) and a slow sway, eased in and out.
+      talk.current = THREE.MathUtils.damp(
+        talk.current,
+        asking.speaking && !reduced.current && !oneShot.current ? settled : 0,
+        5,
+        dt
+      );
+      const now = clock.elapsedTime;
+      const bob =
+        talk.current *
+        (0.035 * Math.sin(now * 9.1) + 0.02 * Math.sin(now * 5.3));
+      const sway = talk.current * 0.06 * Math.sin(now * 1.7);
+      // His hands talk too, and his brows lift on a phrase's emphasis.
+      if (gestures) emphasis.current = gesture(gestures, talk.current, now, dt);
+      offset.current.y = pointer.x * 0.5 * look.current - 0.12 * settled + sway;
+      offset.current.x = pointer.y * 0.3 * look.current + nod * settled + bob;
       turnHead(head, offset.current.y, offset.current.x);
       // Where his eye is, for the About → Contact push-in to ride.
       if (pos > 1.9) {
@@ -334,7 +355,10 @@ export default function HeroRobot({
         0.12 * Math.sin(Math.PI * seg(t, [0, 0.25])) +
         // He turns a touch toward the pointer, so the scene answers the hand.
         pointer.x * 0.18 * (1 - t);
-      turn.current.rotation.y = THREE.MathUtils.lerp(home, p.yaw, p.lean);
+      turn.current.rotation.y =
+        THREE.MathUtils.lerp(home, p.yaw, p.lean) +
+        // Talking, his body follows his head a little, slower and smaller.
+        talk.current * 0.035 * Math.sin(clock.elapsedTime * 0.9);
       turn.current.position.x = p.x;
       turn.current.position.z = p.z;
     }

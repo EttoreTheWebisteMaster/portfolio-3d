@@ -5,7 +5,6 @@ import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 
 import { ease, journey, seg } from "@/lib/journey";
-import { roomTone } from "@/lib/sound";
 
 import {
   closeUp,
@@ -54,8 +53,6 @@ export default function AboutScene() {
   }, [target]);
   useFrame(() => {
     const d = daylight();
-    // Cinema hum while the walk plays, daylight air once he is through; nothing on the other pages.
-    roomTone(journey.current > 1.02 && journey.current < 2.4 ? d : -1);
     // The lights stay in the scene (a changing light count would recompile every material); only their strength follows the shot.
     if (key.current) key.current.intensity = KEY * d;
     if (fill.current) fill.current.intensity = FILL * d;

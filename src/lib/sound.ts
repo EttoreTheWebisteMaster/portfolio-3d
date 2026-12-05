@@ -5,7 +5,7 @@ const LEVEL_KEY = "sound-volume";
 export const DEFAULT_VOLUME = 0.75;
 /** The quietest audible level: dragging below it is the same as muting. */
 export const MIN_VOLUME = 0.25;
-type Kind = "pop" | "thud" | "ooh" | "step";
+type Kind = "pop" | "thud" | "ooh" | "step" | "chirp";
 
 let ctx: AudioContext | null = null;
 let armed = false;
@@ -166,6 +166,92 @@ function tone(
   osc.stop(t + seconds + 0.05);
 }
 
+/**
+ * A droid's word, the way Ben Burtt voiced R2-D2: a sample-and-hold LFO stepping the pitch of a self-resonating filter on an ARP 2600.
+ * Here a high oscillator jumps to a new random note every few hundredths of a second, sometimes gliding into it, through a narrow
+ * band that follows it, so each word is a different burst of chirps.
+ */
+function synthVoice(peak: number) {
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  const steps = 2 + Math.floor(Math.random() * 4);
+  const osc = ctx.createOscillator();
+  const band = ctx.createBiquadFilter();
+  const gain = ctx.createGain();
+  osc.type = "square";
+  band.type = "bandpass";
+  band.Q.value = 9;
+  let at = t;
+  let hz = 900 + Math.random() * 1000;
+  osc.frequency.setValueAtTime(hz, at);
+  band.frequency.setValueAtTime(hz, at);
+  for (let i = 0; i < steps; i++) {
+    at += 0.025 + Math.random() * 0.035;
+    hz = 700 + Math.random() * 1600;
+    // Most notes jump (the sample and hold), some slide, like his whistles.
+    if (Math.random() < 0.35) {
+      osc.frequency.exponentialRampToValueAtTime(hz, at);
+      band.frequency.exponentialRampToValueAtTime(hz, at);
+    } else {
+      osc.frequency.setValueAtTime(hz, at);
+      band.frequency.setValueAtTime(hz, at);
+    }
+  }
+  const end = at + 0.03;
+  gain.gain.setValueAtTime(0.0001, t);
+  gain.gain.exponentialRampToValueAtTime(peak, t + 0.006);
+  gain.gain.setValueAtTime(peak, end - 0.015);
+  gain.gain.exponentialRampToValueAtTime(0.0001, end);
+  osc.connect(band).connect(gain).connect(output(ctx));
+  osc.start(t);
+  osc.stop(end + 0.05);
+}
+
+let droid: AudioBuffer | null = null;
+let fetching = false;
+
+/**
+ * His voice, about 60% robot and 40% the droid clip (Burtt mixed his R2-D2 50/50 synth and voice): the synthesized chirps on top, under
+ * them a random scrap of the clip per word at a random pitch, ring-modulated so it turns metallic. Synth only until the clip has loaded, or if it cannot.
+ */
+function voice() {
+  if (!ctx) return;
+  if (!droid) {
+    synthVoice(0.26);
+    if (fetching) return;
+    fetching = true;
+    const c = ctx;
+    void fetch("/sounds/droid.m4a")
+      .then(r => r.arrayBuffer())
+      .then(b => c.decodeAudioData(b))
+      .then(b => (droid = b))
+      .catch(() => {});
+    return;
+  }
+  synthVoice(0.26);
+  const t = ctx.currentTime;
+  const seconds = 0.07 + Math.random() * 0.1;
+  // Ring modulation (the clip multiplied by a low sine): the classic robot-voice trick.
+  const ring = ctx.createGain();
+  ring.gain.value = 0;
+  const carrier = ctx.createOscillator();
+  carrier.frequency.value = 50 + Math.random() * 30;
+  carrier.connect(ring.gain);
+  const src = ctx.createBufferSource();
+  src.buffer = droid;
+  src.playbackRate.value = 0.8 + Math.random() * 0.35;
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(0.0001, t);
+  gain.gain.exponentialRampToValueAtTime(0.53, t + 0.008);
+  gain.gain.setValueAtTime(0.53, t + seconds - 0.015);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + seconds);
+  src.connect(ring).connect(gain).connect(output(ctx));
+  src.start(t, Math.random() * Math.max(droid.duration - 0.3, 0));
+  src.stop(t + seconds + 0.02);
+  carrier.start(t);
+  carrier.stop(t + seconds + 0.02);
+}
+
 export function play(kind: Kind) {
   if (!ctx || ctx.state !== "running" || isMuted()) return;
   if (kind === "pop") tone("sine", 620, 240, 0.09, 0.1);
@@ -176,44 +262,9 @@ export function play(kind: Kind) {
     // A soft metallic footfall: a short ring over a low tap.
     tone("triangle", 1100, 520, 0.05, 0.02);
     tone("sine", 150, 70, 0.08, 0.05);
-  } else {
+  } else if (kind === "chirp") voice();
+  else {
     tone("sine", 330, 420, 0.5, 0.04);
     tone("sine", 495, 630, 0.5, 0.02);
   }
-}
-
-let hum: GainNode | null = null;
-let air: GainNode | null = null;
-
-/** Room tone: the cinema's low hum (`mix` 0) gives way to a breath of daylight air (`mix` 1). Silent while muted. */
-export function roomTone(mix: number) {
-  if (!ctx || ctx.state !== "running") return;
-  if (!hum || !air) {
-    const c = ctx;
-    hum = c.createGain();
-    air = c.createGain();
-    hum.gain.value = air.gain.value = 0;
-    const low = c.createOscillator();
-    low.type = "sine";
-    low.frequency.value = 55;
-    low.connect(hum).connect(output(c));
-    low.start();
-    const noise = c.createBufferSource();
-    const buffer = c.createBuffer(1, c.sampleRate * 2, c.sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-    noise.buffer = buffer;
-    noise.loop = true;
-    const soft = c.createBiquadFilter();
-    soft.type = "lowpass";
-    soft.frequency.value = 700;
-    noise.connect(soft).connect(air).connect(output(c));
-    noise.start();
-  }
-  const on = isMuted() ? 0 : 1;
-  const t = ctx.currentTime;
-  // Only during the walk-out: the hum is there while it plays, then the air; both are gone on Home and Contact (mix < 0).
-  const live = mix < 0 ? 0 : on;
-  hum.gain.setTargetAtTime(0.02 * (1 - mix) * live, t, 0.2);
-  air.gain.setTargetAtTime(0.012 * mix * live, t, 0.2);
 }

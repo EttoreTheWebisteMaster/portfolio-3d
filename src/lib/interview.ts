@@ -1,6 +1,6 @@
 import { faq, faqMatchOrder, rob } from "@/content/faq";
 
-/** The interview: suggested questions with pre-written answers (src/content/faq.ts), and a keyword matcher for anything typed. No network. */
+/** The interview: suggested questions with pre-written answers (src/content/faq.ts), and a keyword matcher that retires the suggestion a typed question is about. Typed questions are answered by Gemini (src/lib/askRob.ts). */
 export const QUESTIONS: readonly {
   id: string;
   question: string;
@@ -27,9 +27,6 @@ export function match(text: string) {
   const lower = text.toLowerCase();
   return ORDERED.find(t => t.words.some(word => word.test(lower)))?.q ?? null;
 }
-
-/** What the robot says to a typed question. */
-export const answerFor = (text: string) => match(text)?.answer ?? rob.fallback;
 
 /** How many suggestions show at once. */
 export const PICKS = 3;
