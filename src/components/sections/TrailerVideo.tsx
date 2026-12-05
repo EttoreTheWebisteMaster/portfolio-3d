@@ -2,18 +2,13 @@
 
 import { useLayoutEffect, useRef } from "react";
 
-import { caseState, LAND, whenLanded } from "@/lib/caseMotion";
-import { gsap } from "@/lib/gsap";
+import { caseState, whenLanded } from "@/lib/caseMotion";
 import { onEnter } from "@/lib/loading";
 import { view } from "@/lib/projects";
-import { volumeGain } from "@/lib/sound";
-
-/** The sound the Projects trailer was playing fades out over this many seconds, starting when the copy comes in. */
-const FADE = 1.4;
 
 /**
  * The case study's backdrop. Opened from the programme it is the programme's own video element, moved here for as long as
- * the case study is up: one film, so there is no seek, no second picture and no cut in the sound. Opened any other way
+ * the case study is up: one film, so there is no seek, no second picture, and its sound hands over to the music (`ambience.ts`). Opened any other way
  * (a link, the next project) it plays its own.
  */
 export default function TrailerVideo({
@@ -53,25 +48,12 @@ export default function TrailerVideo({
       if (landed) play();
     });
 
-    // The copy comes in `LAND` seconds after the landing: that is when the sound starts to drop.
-    let fade: gsap.core.Tween | null = null;
     const stopWait = whenLanded(() => {
       landed = true;
       play();
-      if (video.muted) return;
-      fade = gsap.to(video, {
-        volume: 0,
-        duration: FADE,
-        delay: LAND,
-        ease: "sine.inOut",
-        onComplete: () => {
-          video.muted = true;
-        },
-      });
     });
     return () => {
       offEnter();
-      fade?.kill();
       stopWait();
       video.removeEventListener("playing", arrived);
       arrived();
@@ -82,13 +64,10 @@ export default function TrailerVideo({
         video.load();
         return;
       }
-      // Handed back to the programme, which rolls it on from this frame at the page's volume.
+      // Handed back to the programme, which rolls it on from this frame as its sound comes back up.
       delete video.dataset.parked;
       video.removeAttribute("aria-label");
       video.loop = looped;
-      const level = Math.min(volumeGain(), 1);
-      video.volume = level;
-      video.muted = level === 0;
       caseState.film = false;
     };
   }, [src, label]);

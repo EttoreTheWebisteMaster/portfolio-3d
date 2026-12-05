@@ -1,12 +1,11 @@
-import { playImpact } from "@/lib/audio";
+import { startAmbience } from "@/lib/ambience";
 import { caseState } from "@/lib/caseMotion";
 import { INTRO } from "@/lib/journey";
 import { enter } from "@/lib/loading";
-import { isMuted } from "@/lib/sound";
 
-/** The hero's opening shot: the impact, the scene's intro, and the bars' lettering that arrives with the hero copy. */
+/** The hero's opening shot: the music, the scene's intro, and the bars' lettering that arrives with the hero copy. */
 export function startHero() {
-  if (!isMuted()) playImpact();
+  startAmbience();
   enter();
   document.documentElement.style.setProperty("--intro-text", `${INTRO.text}s`);
   document.documentElement.dataset.in = "";

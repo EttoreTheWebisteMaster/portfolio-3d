@@ -45,17 +45,10 @@ function trailer() {
   return { video, tex };
 }
 
-/** The trailer's sound follows the page's mute switch. Returns the unsubscribe. */
+/** The trailer's sound follows the page's mute switch; its volume is the music crossfade's (`ambience.ts`). Returns the unsubscribe. */
 function followMute(video: HTMLVideoElement) {
   const sync = () => {
-    const v = Math.min(volumeGain(), 1);
-    // While the case study has the film it fades the sound away: here it can still be muted, never brought back.
-    if (caseState.film) {
-      if (v === 0) video.muted = true;
-      return;
-    }
-    video.muted = v === 0;
-    video.volume = v;
+    video.muted = volumeGain() === 0;
   };
   sync();
   const off = subscribeMuted(sync);

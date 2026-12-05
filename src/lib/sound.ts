@@ -36,7 +36,7 @@ function unlock() {
   void ctx.resume();
 }
 
-export function isMuted() {
+function isMuted() {
   muted ??= stored();
   return muted;
 }
@@ -73,6 +73,9 @@ function output(c: AudioContext) {
   }
   return master;
 }
+
+/** The shared output once the first gesture has opened audio, for sound that lives outside this file. */
+export const soundOutput = () => (ctx ? { ctx, out: output(ctx) } : null);
 
 export function subscribeMuted(listener: () => void) {
   listeners.add(listener);
