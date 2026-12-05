@@ -15,11 +15,10 @@ import {
 } from "@/lib/journey";
 import { PAGES } from "@/lib/pages";
 import { view } from "@/lib/projects";
+import { meta } from "@/content/copy";
 
 const KEYS_NEXT = new Set(["ArrowDown", "PageDown", " "]);
 const KEYS_PREV = new Set(["ArrowUp", "PageUp"]);
-/** Home keeps the site's own title; the other pages follow the `Page · Ettore Serra` pattern their routes use. */
-const HOME_TITLE = "Ettore Serra · Designer & engineer";
 /** A pause this long between wheel events means a new gesture, not the tail of the last one's momentum. */
 const GESTURE_GAP_MS = 150;
 /** Snap scroll: every page is one gesture. Wheel, swipe, keys, links and the scrollbar all land on a page. */
@@ -62,8 +61,11 @@ export default function PageSnap() {
     let busy = false;
 
     const retitle = (i: number) => {
+      // The same titles the routes give in their metadata.
       document.title =
-        i === 0 ? HOME_TITLE : `${PAGES[i].label} · Ettore Serra`;
+        i === 0
+          ? meta.home.title
+          : meta.titleTemplate.replace("%s", meta[PAGES[i].id].title);
     };
 
     // Keeps the address bar on the page the visitor is on. Link clicks add a history entry, scrolling only replaces one.

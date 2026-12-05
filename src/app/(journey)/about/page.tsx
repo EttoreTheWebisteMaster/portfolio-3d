@@ -1,8 +1,19 @@
 import type { Metadata } from "next";
+import { OG_BASE } from "@/lib/site";
 
-export const metadata: Metadata = { title: "About" };
+import { meta, ui } from "@/content/copy";
 
-/** The journey layout draws every page; this route only owns the URL. */
+export const metadata: Metadata = {
+  title: meta.about.title,
+  description: meta.about.description,
+  openGraph: {
+    ...OG_BASE,
+    title: meta.about.title,
+    description: meta.about.description,
+  },
+};
+
+/** The journey layout draws every page; this route owns the URL and the page's one h1. */
 export default function Page() {
-  return null;
+  return <h1 className="sr-only">{ui.journeyHeading}</h1>;
 }

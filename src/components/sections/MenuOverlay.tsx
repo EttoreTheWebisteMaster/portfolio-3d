@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ui } from "@/content/copy";
 
 type Props = Readonly<{
   open: boolean;
@@ -19,7 +20,7 @@ export default function MenuOverlay({ open, tone, items }: Props) {
       data-tone={tone}
       inert={!open}
     >
-      <nav aria-label="Menu">
+      <nav aria-label={ui.nav.menu}>
         <ol>
           {items.map((item, i) => (
             <li key={item.href}>
@@ -32,7 +33,7 @@ export default function MenuOverlay({ open, tone, items }: Props) {
           ))}
         </ol>
       </nav>
-      <p className="menu-meta">Designer &amp; engineer · Turin, or remote</p>
+      <p className="menu-meta">{ui.role}</p>
     </div>
   );
 }

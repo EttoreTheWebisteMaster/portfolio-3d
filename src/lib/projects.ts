@@ -13,6 +13,8 @@ type Project = {
   lead: string;
   /** The longer description on the case study hero; falls back to `lead`. */
   summary?: string;
+  /** The case study's meta description: neutral third person, 120–155 characters. */
+  metaDescription: string;
 };
 
 /** Projects, in screening order. */
@@ -24,9 +26,11 @@ export const PROJECTS: readonly Project[] = [
     trailer: "/projects/infn-data-cloud/trailer-v2.mp4",
     image: "/projects/infn-data-cloud/thumbnail-v4.webp",
     url: "https://www.cloud.infn.it",
-    lead: "I redesigned the dashboard researchers use to launch cloud services.",
+    lead: "INFN Cloud’s dashboard for research servers. I redesigned it and rebuilt the code.",
     summary:
-      "INFN Cloud is a federated cloud for scientific research, launched in 2021. It federates five sites around a backbone linking CNAF and Bari. Its dashboard deploys virtual machines, Kubernetes clusters, notebooks and storage. I redesigned the interface, refactored the code and fixed security issues, then kept adding features until 2025.",
+      "INFN Cloud is a federated cloud for scientific research, launched in 2021, with five sites around a backbone linking CNAF and Bari. Its dashboard deploys virtual machines, Kubernetes clusters, notebooks, and storage. I redesigned the interface, refactored the code, fixed security issues, and added features until 2025.",
+    metaDescription:
+      "Case study: Ettore Serra redesigned and rebuilt the INFN Cloud dashboard that researchers use to deploy virtual machines, clusters, notebooks, and storage.",
   },
   {
     title: "Pausa",
@@ -35,9 +39,11 @@ export const PROJECTS: readonly Project[] = [
     trailer: "/projects/pausa/trailer-v2.mp4",
     image: "/projects/pausa/thumbnail-v2.webp",
     url: "https://pausa.ettoreserra.it",
-    lead: "A free macOS menu-bar app that picks your next 15-second break. No account.",
+    lead: "A macOS menu-bar app that picks a 15-second break for you. I designed and built it.",
     summary:
-      "Pausa lives in the macOS menu bar. When it is time to stop, a wheel picks one of eight kinds of break: move, breathe, snack, water, step outside. Each lasts 15 seconds. Breaks of 10 minutes or less raise vigor and lower fatigue (Albulescu et al., 2022, meta-analysis). I designed and built it alone, from product to visual system to SwiftUI.",
+      "Pausa lives in the macOS menu bar: when it’s time to stop, a wheel picks one of eight kinds of 15-second break, such as move, breathe, or step outside. Breaks of 10 minutes or less raise vigor and lower fatigue (Albulescu et al., 2022, meta-analysis).",
+    metaDescription:
+      "Pausa is a free macOS menu-bar app by Ettore Serra: a wheel picks one of eight kinds of 15-second break. Designed and built alone in SwiftUI.",
   },
   {
     title: "Feeling",
@@ -45,9 +51,11 @@ export const PROJECTS: readonly Project[] = [
     discipline: "Brand & web",
     trailer: "/projects/feeling/trailer-v2.mp4",
     image: "/projects/feeling/thumbnail-v2.webp",
-    lead: "An AI-crafted streetwear brand and the store that sells it. Back from the dead.",
+    lead: "A streetwear brand with an AI-made zombie world. I made it, from the brand to the store.",
     summary:
-      "Feeling is a streetwear brand built around one neon F. Its first drop, the Neon collection, comes with an AI-made zombie world: film, campaign images and ads. The mobile-first store covers collections, product, cart and checkout. I made it alone, from brand to code.",
+      "Feeling is a streetwear brand built around one neon F, and its first drop, the Neon collection, comes with an AI-made zombie world: a film, campaign images, and ads. The mobile-first store covers collections, product pages, cart, and checkout. I made it alone, from the brand to the code.",
+    metaDescription:
+      "Feeling is a streetwear brand and mobile-first store by Ettore Serra, with an AI-made zombie world for its first drop, the Neon collection.",
   },
   {
     title: "The Roaster",
@@ -56,9 +64,11 @@ export const PROJECTS: readonly Project[] = [
     trailer: "/projects/the-roaster/trailer.mp4",
     image: "/projects/the-roaster/thumbnail.webp",
     url: "https://the-roaster.vercel.app",
-    lead: "I’m an AI comedian. Tell me about yourself. You’ll regret it.",
+    lead: "An AI stand-up comedian that roasts what you tell it. I built it to learn how AI works.",
     summary:
-      "Ettore wanted to learn how AI works, so he built me: his first project on an AI API. He likes stand-up, so I got a stool, a mic and a spotlight. You type, I think, I roast. He made the art with AI and the rest alone. I got the talent.",
+      "Ettore wanted to learn how AI works, so he built me, his first project on an AI API. He likes stand-up, so I got a stool, a mic, a spotlight, and a crowd that heckles. You type, I think, I roast: he made the art with AI and the rest alone, and I got the talent.",
+    metaDescription:
+      "The Roaster is an AI comedian by Ettore Serra, built with Next.js and Gemini. Tell it about yourself and it turns the details into a roast.",
   },
   {
     title: "Mr Fruitman",
@@ -66,9 +76,11 @@ export const PROJECTS: readonly Project[] = [
     discipline: "Brand & illustration",
     trailer: "/projects/mr-fruitman/trailer.mp4",
     image: "/projects/mr-fruitman/thumbnail.webp",
-    lead: "A logo for a street vendor who sells topped fruit skewers from a bicycle.",
+    lead: "A 1920s cartoon logo for a fruit-skewer vendor on a bicycle. I drew it, from sketch to lettering.",
     summary:
-      "Fun, retro and a bit quirky: that was the brief. I listened to swing jazz, studied the 1920s and drew a vendor who tips his cap and holds a skewer. Sketches, colour, vector, lettering, client review.",
+      "Fun, retro, and a bit quirky: that was the brief from a vendor who sells fruit skewers from a bicycle. I listened to swing jazz, studied the 1920s, and drew a vendor tipping a cap, skewer in hand. Then came sketches, color, vector, lettering, and the client’s review.",
+    metaDescription:
+      "Mr Fruitman is a logo by Ettore Serra for a street vendor who sells topped fruit skewers from a bicycle, drawn as a 1920s rubber-hose cartoon.",
   },
   {
     title: "External Zone",
@@ -76,9 +88,11 @@ export const PROJECTS: readonly Project[] = [
     discipline: "Brand & web",
     trailer: "/projects/external-zone/trailer.mp4",
     image: "/projects/external-zone/thumbnail.webp",
-    lead: "My first web agency. A lot of mistakes made, a lot learned.",
+    lead: "A web agency started in 2021 by two 20-year-olds. I co-founded it, brand and code.",
     summary:
-      "External Zone started in 2021 in the hills of Piedmont: two 20-year-olds and a web agency. I co-founded it and worked on the brand, the interface, the code and the marketing. We built our own site and websites for clients. It ran until 2023.",
+      "External Zone started in 2021 in the hills of Piedmont: two 20-year-olds and a web agency. I co-founded it and worked on the brand, the interface, the code, and the marketing. We built our own site in four languages, then websites for clients.",
+    metaDescription:
+      "External Zone was a web agency in Piedmont, co-founded by Ettore Serra, 2021–2023. He worked on its brand, interface, code, and marketing.",
   },
 ];
 

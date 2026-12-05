@@ -3,7 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 
 import Button from "@/components/ui/Button";
-import { EMAIL, GITHUB, LINKEDIN } from "@/lib/contact";
+import { identity, ui } from "@/content/copy";
+
+const { email, linkedin, github } = identity;
+const t = ui.contact;
 
 const RESET_MS = 5000;
 
@@ -22,18 +25,18 @@ export default function ContactActions() {
   return (
     <div className="contact-actions">
       <div className="contact-buttons">
-        <Button size="xl" href={`mailto:${EMAIL}`} onClick={send}>
-          Email
+        <Button size="xl" href={`mailto:${email}`} onClick={send}>
+          {t.email}
         </Button>
-        <Button size="xl" variant="secondary" href={LINKEDIN} external>
-          LinkedIn
+        <Button size="xl" variant="secondary" href={linkedin} external>
+          {t.linkedin}
         </Button>
-        <Button size="xl" variant="secondary" href={GITHUB} external>
-          GitHub
+        <Button size="xl" variant="secondary" href={github} external>
+          {t.github}
         </Button>
       </div>
       <p role="status" data-on={sent} className="contact-status">
-        {sent && `Sending email to ${EMAIL}`}
+        {sent && t.opening(email)}
       </p>
     </div>
   );

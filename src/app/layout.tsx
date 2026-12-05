@@ -10,8 +10,10 @@ import {
   Tac_One,
 } from "next/font/google";
 import ButtonFx from "@/components/ui/ButtonFx";
+import { meta } from "@/content/copy";
+import { siteJsonLd } from "@/lib/jsonLd";
 import { MODEL_URL } from "@/lib/assets";
-import { SITE_URL } from "@/lib/site";
+import { OG_BASE, SITE_URL } from "@/lib/site";
 
 import "./globals.css";
 
@@ -50,17 +52,12 @@ const infnFace = Roboto({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   alternates: { canonical: "./" },
-  title: {
-    default: "Ettore Serra · Designer & engineer",
-    template: "%s · Ettore Serra",
-  },
-  description:
-    "Ettore Serra, designer and full-stack engineer from Turin. React, Next.js, Three.js and GSAP: interfaces people remember.",
+  title: { default: meta.home.title, template: meta.titleTemplate },
+  description: meta.home.description,
   openGraph: {
-    title: "Ettore Serra · Designer & engineer",
-    description: "Six years turning ideas into interfaces people remember.",
-    type: "website",
-    locale: "en_GB",
+    title: meta.home.title,
+    description: meta.home.description,
+    ...OG_BASE,
   },
   twitter: { card: "summary_large_image" },
 };
@@ -81,6 +78,11 @@ export default function RootLayout({
       className={`${marquee.variable} ${poster.variable} ${reading.variable} ${pencil.variable} ${feelingPoster.variable} ${feelingReading.variable} ${infnFace.variable}`}
     >
       <body>
+        <script
+          type="application/ld+json"
+          // The schema is built from our own content module, never from user input.
+          dangerouslySetInnerHTML={{ __html: siteJsonLd() }}
+        />
         {children}
         <ButtonFx />
       </body>

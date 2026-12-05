@@ -2,8 +2,9 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { PROJECTS, slugOf } from "@/lib/projects";
+import { ui } from "@/content/copy";
 
-/** "More projects": the four that follow this one in screening order, wrapping round, as cards into their own case studies. */
+/** More projects: the four that follow this one in screening order, wrapping round, as cards into their own case studies. */
 export default function CaseMore({ current }: Readonly<{ current: number }>) {
   const others = Array.from({ length: PROJECTS.length - 1 }, (_, n) => {
     const i = (current + 1 + n) % PROJECTS.length;
@@ -11,9 +12,9 @@ export default function CaseMore({ current }: Readonly<{ current: number }>) {
   }).slice(0, 4);
   if (others.length === 0) return null;
   return (
-    <section className="case-scene case-more" aria-label="More projects">
+    <section className="case-scene case-more" aria-label={ui.caseStudy.more}>
       <h2 data-reveal="title" className="case-heading">
-        More projects
+        {ui.caseStudy.more}
       </h2>
       <ul data-reveal="stagger" className="more-cards">
         {others.map(({ project }) => (

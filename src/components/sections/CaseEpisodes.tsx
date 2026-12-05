@@ -5,6 +5,7 @@ import type { MouseEvent } from "react";
 import type { CaseStudyContent } from "@/lib/caseStudies";
 import { ButtonArrow, ButtonLabel } from "@/components/ui/Button";
 import { pad } from "@/lib/pages";
+import { ui } from "@/content/copy";
 
 /** Scrolls to a scene without a history entry, so the X still steps back to Projects. */
 function jump(e: MouseEvent<HTMLAnchorElement>, id: string) {
@@ -23,9 +24,9 @@ export default function CaseEpisodes({
   content,
 }: Readonly<{ content: CaseStudyContent }>) {
   return (
-    <nav className="case-chapters" aria-label="Process">
+    <nav className="case-chapters" aria-label={ui.caseStudy.process}>
       <p data-fx="item" className="case-chapters-label fx eyebrow">
-        Process
+        {ui.caseStudy.process}
       </p>
       {content.episodes.map(({ id, title, line }, i) => (
         <a

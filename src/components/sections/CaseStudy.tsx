@@ -11,6 +11,9 @@ import CaseSystem from "@/components/sections/CaseSystem";
 import { caseStudyOf } from "@/lib/caseStudies";
 import { pad } from "@/lib/pages";
 import { PROJECTS, slugOf } from "@/lib/projects";
+import { ui } from "@/content/copy";
+
+const t = ui.caseStudy;
 
 type Project = (typeof PROJECTS)[number];
 
@@ -24,9 +27,9 @@ export default function CaseStudy({
   const content = caseStudyOf(project);
   const parts = project.facts.split(" · ");
   const facts = [
-    ["Discipline", project.discipline],
-    ["Details", parts.slice(0, -1).join(" · ") || project.facts],
-    ["Year", parts.length > 1 ? parts[parts.length - 1] : "—"],
+    [t.facts.discipline, project.discipline],
+    [t.facts.details, parts.slice(0, -1).join(" · ") || project.facts],
+    [t.facts.year, parts.length > 1 ? parts[parts.length - 1] : t.noYear],
   ] as const;
   return (
     <article className="case" data-project={slugOf(project.title)}>
@@ -34,7 +37,7 @@ export default function CaseStudy({
         <div className="case-backdrop" data-trailer>
           <TrailerVideo
             src={project.trailer}
-            label={`${project.title} trailer`}
+            label={t.preview(project.title)}
           />
           {project.image && (
             <Image
@@ -49,7 +52,7 @@ export default function CaseStudy({
         </div>
         <div className="case-copy">
           <p data-fx="item" className="fx eyebrow">
-            Case study · {pad(index + 1)} / {pad(PROJECTS.length)}
+            {t.eyebrow} · {pad(index + 1)} / {pad(PROJECTS.length)}
           </p>
           <h1 data-fx="title" className="fx case-title">
             {project.title}
@@ -63,7 +66,7 @@ export default function CaseStudy({
             ))}
             {project.url && (
               <div className="fact">
-                <dt className="fact-label">Website</dt>
+                <dt className="fact-label">{t.facts.website}</dt>
                 <dd className="fact-value">
                   <a
                     href={project.url}

@@ -17,6 +17,8 @@ import { play } from "@/lib/sound";
 import { usePicks } from "@/lib/usePicks";
 
 import ChatJump from "./ChatJump";
+import { ui } from "@/content/copy";
+import { rob } from "@/content/faq";
 
 /** Characters per second a line types on at. */
 const SPEED = 40;
@@ -157,8 +159,8 @@ export default function AboutAsk() {
           {turns.map((t, n) => (
             <section key={n} className="chat-turn">
               <p className="chat-meta">
-                <span>{t.question ? "You" : "ROB"}</span>
-                {t.question ?? "Nice to meet you"}
+                <span>{t.question ? ui.about.you : rob.speaker}</span>
+                {t.question ?? rob.firstMeta}
               </p>
               {t.answer && (
                 <p className="chat-answer">
@@ -184,14 +186,14 @@ export default function AboutAsk() {
           suppressHydrationWarning
           value={value}
           onChange={e => setValue(e.target.value)}
-          placeholder="Type your question"
-          aria-label="Your question for ROB-092"
+          placeholder={ui.about.placeholder}
+          aria-label={ui.about.field}
           autoComplete="off"
           maxLength={120}
           className="ask-input"
         />
-        <Button type="submit" variant="key" arrow aria-label="Send question">
-          Ask
+        <Button type="submit" variant="key" arrow aria-label={ui.about.send}>
+          {ui.about.ask}
         </Button>
       </form>
 
@@ -199,7 +201,7 @@ export default function AboutAsk() {
         data-fx="stack"
         data-depth="0.12"
         className="fx ask-picks"
-        aria-label="Suggested questions"
+        aria-label={ui.about.picks}
       >
         {/* A slot keeps its element (the page transition animates it); only the button inside is new. */}
         {picks.map((q, i) => (

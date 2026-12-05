@@ -283,6 +283,19 @@
   h3 {
     @apply type-poster-s;
   }
+  /* Short headings balance, body copy avoids orphans. Never on *: both cost layout time. */
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p,
+  li,
+  blockquote,
+  figcaption,
+  dd {
+    text-wrap: pretty;
+  }
   :focus-visible {
     outline: 2px solid var(--focus-ring);
     outline-offset: 3px;
@@ -2438,17 +2451,14 @@ html[data-scrub] .timecode .track::after {
     font-size: var(--text-poster-m);
   }
 }
-@utility hero-body {
+/* The hero line: Ettore's own statement, set as the paragraph it replaced. */
+@utility hero-line {
   @apply type-body;
   max-width: 44ch;
   text-wrap: pretty;
   color: var(--color-cream-deep);
   text-shadow: 0 0 var(--space-3)
     color-mix(in srgb, var(--color-black) 80%, transparent);
-  & strong {
-    color: var(--color-cream);
-    font-weight: 600;
-  }
   /* Wide screens: the robot is as wide as its height allows, so the body ends before its collar (the lettering stays on the dark). */
   @media (min-aspect-ratio: 1/1) and (min-height: 521px) {
     max-width: max(
@@ -2689,13 +2699,19 @@ html[data-scrub] .timecode .track::after {
 @utility projects-lead {
   @apply type-body;
   margin-top: var(--space-3);
-  height: 52px;
+  /* What the project is, then what I did on it: two lines beside the screen, four under it. A fixed height, so the list
+     under it keeps one size from project to project. */
+  -webkit-line-clamp: 2;
+  height: 2lh;
+  @media (max-aspect-ratio: 1/1) {
+    -webkit-line-clamp: 4;
+    height: 4lh;
+  }
   @media ((max-aspect-ratio: 1/1) and (max-height: 740px)),
     ((min-aspect-ratio: 1/1) and (max-height: 520px)) {
     margin-top: var(--space-2);
   }
   display: -webkit-box;
-  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
   color: var(--color-cream-deep);
@@ -3190,6 +3206,8 @@ html[data-scrub] .timecode .track::after {
 @utility chat-answer {
   @apply type-lead;
   color: var(--text-primary);
+  /* Typed out a letter at a time: plain wrapping, so finished words never hop lines. */
+  text-wrap: wrap;
   /* Phone: a size down, so the longest answer fits between the headline and the field. */
   @media (max-height: 860px) and (max-aspect-ratio: 1/1) {
     font-size: 15px;
@@ -3484,6 +3502,16 @@ html[data-scrub] .timecode .track::after {
     @apply type-label-l uppercase;
     margin-top: var(--space-1);
     color: var(--text-secondary);
+  }
+  /* The llms.txt link: a plain label, marked as a link by its underline. */
+  & a {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    text-decoration-thickness: 1px;
+    transition: color 160ms var(--ease-cinema);
+    &:hover {
+      color: var(--text-primary);
+    }
   }
 }
 /* Case study: the trailer plays full-bleed behind the hero; title, facts and description sit over it at the bottom-left. Same dark grade as Projects. */
