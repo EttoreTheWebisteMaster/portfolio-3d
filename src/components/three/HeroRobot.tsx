@@ -6,6 +6,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 
 import { asking, greet } from "@/lib/interview";
+import { getLoading } from "@/lib/loading";
 import { play } from "@/lib/sound";
 import { pointer, target as cursor } from "@/lib/pointer";
 import {
@@ -293,8 +294,8 @@ export default function HeroRobot({
       ease(seg(progress.current, BEAT.picture)) *
       (1 - daylight());
     rimCoats(coats.current, rim);
-    // Arrived on his mark: the interview opens.
-    if (!arrived.current && pos >= 1.995) {
+    // Arrived on his mark: the interview opens. On a direct load he waits for the loader to lift, so we see him say hello.
+    if (!arrived.current && pos >= 1.995 && getLoading().entered) {
       arrived.current = true;
       // He turns to us and waves as he arrives, then the interview opens.
       if (heading.dir > 0 && !oneShot.current) playOnce("Wave", 0.35);
@@ -322,7 +323,7 @@ export default function HeroRobot({
       // A nod when a question is sent.
       const since = performance.now() / 1000 - asking.sentAt;
       const nod = since < 0.6 ? Math.sin((Math.PI * since) / 0.6) * 0.18 : 0;
-      // While an answer types on he talks: a soft speech rhythm in the head (two beats, sinusoidal) and a slow sway, eased in and out.
+      // While an answer types on he talks: nods in the head and a slow sway, eased in and out.
       talk.current = THREE.MathUtils.damp(
         talk.current,
         asking.speaking && !reduced.current && !oneShot.current ? settled : 0,
@@ -330,9 +331,11 @@ export default function HeroRobot({
         dt
       );
       const now = clock.elapsedTime;
+      // He nods along as he talks: about one soft nod a second, with a small fast beat on the syllables.
       const bob =
         talk.current *
-        (0.035 * Math.sin(now * 9.1) + 0.02 * Math.sin(now * 5.3));
+        (0.09 * (0.5 - 0.5 * Math.cos(now * 6.3)) +
+          0.015 * Math.sin(now * 9.1));
       const sway = talk.current * 0.06 * Math.sin(now * 1.7);
       // His hands talk too, and his brows lift on a phrase's emphasis.
       if (gestures) emphasis.current = gesture(gestures, talk.current, now, dt);
