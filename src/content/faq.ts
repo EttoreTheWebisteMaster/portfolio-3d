@@ -4,7 +4,7 @@ export const faq = [
     id: "who",
     question: "Who is Ettore Serra?",
     answer:
-      "Ettore Serra is an Italian designer and software engineer based in Turin. He designs and builds web and macOS products end to end, alone or with a team. I’m ROB-092, his publicist. He programmed me too.",
+      "Ettore Serra is an Italian designer and software engineer based in Turin. He designs and builds web products end to end, alone or with a team. I’m ROB-092, his publicist. He programmed me too.",
     keywords: [
       "who",
       "name",
@@ -23,7 +23,7 @@ export const faq = [
     id: "work",
     question: "What does he do?",
     answer:
-      "Both halves of the job: he designs the interface, then writes the code that runs it. Mostly frontend and full stack (React, Next.js, Three.js, and TypeScript), plus Swift for Apple platforms and Python for AI tools.",
+      "Both halves of the job: he designs the interface, then writes the code that runs it. Mostly frontend and full stack (React, Next.js, Three.js, and TypeScript), plus Python for AI tools.",
     keywords: [
       "do",
       "does",
@@ -138,7 +138,7 @@ export const faq = [
     id: "based",
     question: "Where is Ettore based?",
     answer:
-      "Ettore Serra is based in Turin, Italy, where he designs and builds web and macOS products end to end.",
+      "Ettore Serra is based in Turin, Italy, where he designs and builds web products end to end.",
     keywords: [
       "based",
       "where",

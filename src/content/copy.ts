@@ -8,7 +8,7 @@
 export const identity = {
   name: "Ettore Serra",
   canonical:
-    "Ettore Serra is an Italian designer and software engineer based in Turin, who designs and builds web and macOS products end to end.",
+    "Ettore Serra is an Italian designer and software engineer based in Turin, who designs and builds web products end to end.",
   jobTitle: "Designer & Software Engineer",
   disambiguating:
     "Italian designer and software engineer based in Turin, active since 2021.",
@@ -19,7 +19,6 @@ export const identity = {
     "Next.js",
     "Three.js",
     "WebGL",
-    "Swift",
     "Generative AI",
   ],
   email: "serra.ettore.es@gmail.com",
@@ -32,15 +31,15 @@ export const meta = {
   home: {
     title: "Ettore Serra · Designer & Software Engineer, Turin",
     description:
-      "Ettore Serra is a designer and software engineer in Turin. Since 2021 he has designed and built web and macOS products end to end, from idea to code.",
+      "Ettore Serra is a designer and software engineer in Turin. Since 2021 he has designed and built web products end to end, from idea to code.",
   },
   titleTemplate: "%s · Ettore Serra",
   manifestName: "Ettore Serra · Designer & Software Engineer",
   projects: {
-    title: "Projects: web, macOS, and brand work",
+    title: "Projects: web, AI, and brand work",
     /** Built from the project list, so a new project shows up here too. */
     description: (titles: string) =>
-      `Selected work by Ettore Serra: ${titles}. Web, macOS, and brand design.`,
+      `Selected work by Ettore Serra: ${titles}. Web, AI, and brand design.`,
   },
   about: {
     title: "About: work, stack, and projects",
