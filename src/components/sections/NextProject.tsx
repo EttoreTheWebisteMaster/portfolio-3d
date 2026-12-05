@@ -1,6 +1,7 @@
 import Image from "next/image";
 
 import Button from "@/components/ui/Button";
+import { ui } from "@/content/copy";
 
 /** The end of a case study: the next project is offered, never opened on its own. */
 export default function NextProject({
@@ -17,10 +18,10 @@ export default function NextProject({
         sizes="100vw"
         className="case-next-still"
       />
-      <p className="eyebrow">Next project</p>
+      <p className="eyebrow">{ui.caseStudy.nextEyebrow}</p>
       <h2 className="case-next-title">{title}</h2>
       <Button href={href} replace arrow>
-        View project
+        {ui.caseStudy.nextButton}
       </Button>
     </div>
   );

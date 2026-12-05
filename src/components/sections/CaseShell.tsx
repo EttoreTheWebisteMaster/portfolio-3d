@@ -15,6 +15,7 @@ import {
 } from "@/lib/caseMotion";
 import { gsap } from "@/lib/gsap";
 import { ease, seg } from "@/lib/journey";
+import { ui } from "@/content/copy";
 
 let shells = 0;
 
@@ -213,7 +214,7 @@ export default function CaseShell({
       className="case-overlay"
       role="dialog"
       aria-modal="true"
-      aria-label="Case study"
+      aria-label={ui.caseStudy.dialog}
     >
       <div
         ref={scroll}
@@ -232,7 +233,7 @@ export default function CaseShell({
       <button
         type="button"
         className="case-close"
-        aria-label="Close case study"
+        aria-label={ui.caseStudy.close}
         onClick={() => caseState.close()}
       >
         <svg viewBox="0 0 14 14" fill="none" aria-hidden="true">

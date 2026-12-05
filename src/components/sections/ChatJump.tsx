@@ -1,3 +1,5 @@
+import { ui } from "@/content/copy";
+
 /** A round button that appears once the chat is scrolled up from its newest message, and takes it back down. */
 export default function ChatJump({
   show,
@@ -7,7 +9,7 @@ export default function ChatJump({
     <button
       type="button"
       className="chat-jump"
-      aria-label="Jump to the latest message"
+      aria-label={ui.about.latest}
       data-show={show || undefined}
       tabIndex={show ? 0 : -1}
       aria-hidden={!show || undefined}

@@ -38,6 +38,7 @@ import HeroLight from "./HeroLight";
 import HeroRobot from "./HeroRobot";
 import ProjectsRoom from "./ProjectsRoom";
 import Warmup from "./Warmup";
+import { ui } from "@/content/copy";
 
 // The canvas chunk is in: that part of the load is done.
 report("scene", 1);
@@ -259,7 +260,7 @@ export default function HeroCanvas() {
         <HeroEffects low={low} progress={smooth} />
         <AdaptiveDpr max={low ? DPR_LOW : DPR_MAX} />
       </Canvas>
-      <CursorTip label="Make Rob dance" />
+      <CursorTip label={ui.cursor.dance} />
     </div>
   );
 }

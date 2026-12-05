@@ -1,9 +1,11 @@
 import type { MetadataRoute } from "next";
 
+import { identity, meta } from "@/content/copy";
+
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Ettore Serra · Designer & engineer",
-    short_name: "Ettore Serra",
+    name: meta.manifestName,
+    short_name: identity.name,
     start_url: "/",
     display: "standalone",
     background_color: "#0b0a09",

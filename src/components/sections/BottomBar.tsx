@@ -7,6 +7,7 @@ import { ButtonArrow } from "@/components/ui/Button";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { journey } from "@/lib/journey";
 import { PAGES, pad } from "@/lib/pages";
+import { ui } from "@/content/copy";
 
 /** The cue points at the next page that exists; on the last one it points back to the top. */
 function cueFor(i: number) {
@@ -138,7 +139,7 @@ export default function BottomBar() {
           </span>
           {` / ${pad(PAGES.length)}`}
         </span>
-        <nav className="bar-ticks hidden md:flex" aria-label="Pages">
+        <nav className="bar-ticks hidden md:flex" aria-label={ui.nav.pages}>
           {PAGES.map((page, i) => (
             <Link
               key={page.id}

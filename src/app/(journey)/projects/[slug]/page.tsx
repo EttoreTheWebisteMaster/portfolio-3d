@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import { OG_BASE } from "@/lib/site";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 
 import CaseShell from "@/components/sections/CaseShell";
 import CaseStudy from "@/components/sections/CaseStudy";
+import { meta } from "@/content/copy";
 import { findProject, PROJECTS, slugOf } from "@/lib/projects";
 
 type Props = Readonly<{ params: Promise<{ slug: string }> }>;
@@ -14,7 +16,15 @@ export const generateStaticParams = () =>
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const project = findProject((await params).slug);
   return project
-    ? { title: `${project.title} · Case study`, description: project.lead }
+    ? {
+        title: meta.caseStudy(project.title),
+        description: project.metaDescription,
+        openGraph: {
+          ...OG_BASE,
+          title: meta.caseStudy(project.title),
+          description: project.metaDescription,
+        },
+      }
     : {};
 }
 

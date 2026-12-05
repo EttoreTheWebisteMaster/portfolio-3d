@@ -12,6 +12,7 @@ import { caseState, openCaseStudy } from "@/lib/caseMotion";
 import { journey } from "@/lib/journey";
 import { PROJECTS, slugOf, TRAILER_SECONDS, view } from "@/lib/projects";
 import { pad } from "@/lib/pages";
+import { ui } from "@/content/copy";
 
 /** Seconds a finished trailer holds before the next one; the Next countdown includes them. */
 const HOLD_SECONDS = 3;
@@ -159,18 +160,19 @@ export default function ProjectsPanel() {
               openCaseStudy(() => router.push(href, { scroll: false }))
             }
           >
-            <ButtonLabel>View the case study</ButtonLabel>
+            <ButtonLabel>{ui.projects.open}</ButtonLabel>
           </button>
           <button
             ref={timer}
             type="button"
             data-in
             className="projects-next"
-            aria-label={`Next project: ${PROJECTS[next].title}`}
+            aria-label={ui.projects.nextLabel(PROJECTS[next].title)}
             onClick={() => show(next)}
           >
             <span>
-              Next <span ref={seconds}>{pad(TRAILER_SECONDS)}s</span>
+              {ui.projects.next}{" "}
+              <span ref={seconds}>{pad(TRAILER_SECONDS)}s</span>
             </span>
             <b>{PROJECTS[next].title}</b>
             <ButtonArrow />

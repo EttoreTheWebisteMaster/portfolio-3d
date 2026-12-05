@@ -1,9 +1,7 @@
 import Button from "@/components/ui/Button";
+import { ui } from "@/content/copy";
 
-const stack = [
-  "React · Next.js · TypeScript · Three.js",
-  "GSAP · Tailwind · Agentic coding",
-];
+const t = ui.hero;
 
 /** Home page: the copy layer over the fixed 3D set (name, ROB-092, light, dust live in `Stage`). */
 export default function Hero() {
@@ -11,27 +9,25 @@ export default function Hero() {
     <section id="home" data-page className="hero page">
       <div className="hero-copy" data-depth="0.45">
         <h2 data-fx="title" className="fx hero-tagline">
-          Designer &amp; engineer.
+          {t.tagline[0]}
           <br />
-          Pixel to production.
+          {t.tagline[1]}
         </h2>
-        <p data-fx="text" className="fx hero-body">
-          <strong>Six years</strong> designing web interfaces and writing the
-          code that ships them, real-time 3D and motion included. Based in
-          Turin, open to the world.
+        <p data-fx="text" className="fx hero-line">
+          {t.line}
         </p>
         <div data-fx="item" className="fx hero-actions">
           <Button href="/projects" arrow>
-            View the projects
+            {t.cta}
           </Button>
         </div>
       </div>
 
       <div className="hero-aside" data-depth="0.3">
         <p data-fx="item" className="fx hero-billing">
-          <span>Design &amp; development</span> <strong>Ettore Serra</strong>{" "}
-          <span>with</span> <em>ROB-092</em>
-          {stack.map(line => (
+          <span>{t.billing.label}</span> <strong>{t.billing.name}</strong>{" "}
+          <span>{t.billing.with}</span> <em>{t.billing.partner}</em>
+          {t.billing.stack.map(line => (
             <span key={line} className="hero-billing-line">
               {line}
             </span>

@@ -19,6 +19,9 @@ import {
   subscribeMuted,
   toggleMuted,
 } from "@/lib/sound";
+import { ui } from "@/content/copy";
+
+const t = ui.sound;
 
 /** Pointer travel, in px, from silence to full volume. */
 const DRAG_RANGE = 40;
@@ -145,12 +148,12 @@ export default function SoundToggle() {
         role="slider"
         tabIndex={0}
         className="sound-wave"
-        aria-label="Trim volume"
+        aria-label={t.adjust}
         aria-orientation="vertical"
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={Math.round(volume * 100)}
-        aria-valuetext={on ? `${Math.round(volume * 100)}%` : "Muted"}
+        aria-valuetext={on ? `${Math.round(volume * 100)}%` : t.muted}
         onPointerDown={down}
         onPointerMove={move}
         onPointerUp={up}
@@ -183,28 +186,28 @@ export default function SoundToggle() {
           </g>
         </svg>
         <span className="sound-tip" aria-hidden="true">
-          Trim volume
+          {t.adjust}
         </span>
       </div>
       <button
         type="button"
         className="sound-key"
-        aria-label={on ? "Mute sound" : "Unmute sound"}
+        aria-label={on ? t.mute : t.unmute}
         onClick={toggleMuted}
       >
         {/* All three words share one place: the change is a cross-fade, nothing moves. */}
         <span data-word="mute" data-show={(on && held === null) || undefined}>
-          Mute
+          {t.muteWord}
         </span>
         <span
           data-word="unmute"
           data-show={(!on && held === null) || undefined}
         >
-          Unmute
+          {t.unmuteWord}
         </span>
         <span data-word="percent" data-show={held !== null || undefined}>
           {silent ? (
-            "Muted"
+            t.muted
           ) : (
             <>
               {percent}

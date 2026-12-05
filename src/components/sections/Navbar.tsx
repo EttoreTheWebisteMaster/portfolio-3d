@@ -10,11 +10,16 @@ import { PAGES, pad } from "@/lib/pages";
 import { PROJECTS } from "@/lib/projects";
 import SoundToggle from "@/components/ui/SoundToggle";
 import Timecode from "@/components/ui/Timecode";
+import { ui } from "@/content/copy";
 
 const links = [
-  { href: "/projects", label: "Projects", count: pad(PROJECTS.length) },
-  { href: "/about", label: "About" },
-  { href: "/contact", label: "Contact" },
+  {
+    href: "/projects",
+    label: ui.nav.labels.projects,
+    count: pad(PROJECTS.length),
+  },
+  { href: "/about", label: ui.nav.labels.about },
+  { href: "/contact", label: ui.nav.labels.contact },
 ];
 
 /** A skipped page is a cut under the veil, about this long. */
@@ -45,7 +50,7 @@ function setLeaving(link: HTMLAnchorElement) {
   menu.style.setProperty("--menu-out", `${(move * 0.6).toFixed(2)}s`);
 }
 
-const menuLinks = [{ href: "/", label: "Home" }, ...links];
+const menuLinks = [{ href: "/", label: ui.nav.labels.home }, ...links];
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
@@ -94,7 +99,9 @@ export default function Navbar() {
       const menu = document.getElementById("menu");
       if (menu?.contains(document.activeElement))
         document
-          .querySelector<HTMLElement>('header button[aria-label="Menu"]')
+          .querySelector<HTMLElement>(
+            `header button[aria-label="${ui.nav.menu}"]`
+          )
           ?.focus({ preventScroll: true });
       delete document.documentElement.dataset.menu;
       window.removeEventListener("keydown", onKey);
@@ -107,7 +114,7 @@ export default function Navbar() {
     <>
       <MenuOverlay open={open} tone={tone} items={menuLinks} />
       <header className="bar-veil fixed inset-x-0 top-0 z-10 bar">
-        <Link href="/" className="logo" aria-label="Ettore Serra, home">
+        <Link href="/" className="logo" aria-label={ui.nav.home}>
           <span>
             <b>E</b>
             <i aria-hidden="true">
@@ -132,7 +139,7 @@ export default function Navbar() {
             </i>
           </span>
         </Link>
-        <nav aria-label="Primary" className="hidden md:block">
+        <nav aria-label={ui.nav.primary} className="hidden md:block">
           <div className="nav-links">
             {links.map(link => (
               <Link

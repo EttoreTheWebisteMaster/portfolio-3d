@@ -1,6 +1,9 @@
 import Image from "next/image";
 
 import { type CaseStudyContent, episodeTitle } from "@/lib/caseStudies";
+import { ui } from "@/content/copy";
+
+const t = ui.caseStudy.system;
 
 /** Scene three: the design system in one spread. Colour deals out like cards, the typeface is set at every weight and size, the shape language closes it. */
 export default function CaseSystem({
@@ -16,7 +19,7 @@ export default function CaseSystem({
       <section
         id="system"
         className="case-scene case-system"
-        aria-label="Design system"
+        aria-label={t.label}
       >
         {heading}
         <ul className="case-plates">
@@ -30,7 +33,7 @@ export default function CaseSystem({
                   height={1600}
                   sizes="min(100vw, 120svh)"
                 />
-                <span className="sr-only">Open full size in a new tab</span>
+                <span className="sr-only">{t.fullSize}</span>
               </a>
             </li>
           ))}
@@ -42,14 +45,14 @@ export default function CaseSystem({
     <section
       id="system"
       className="case-scene case-system"
-      aria-label="Design system"
+      aria-label={t.label}
     >
       {heading}
 
       <div className="system-pair">
         <div className="system-block">
           <p data-reveal="up" className="system-label">
-            <span>01</span> Colour
+            <span>01</span> {t.color}
           </p>
           <ul
             data-reveal="swatches"
@@ -69,13 +72,13 @@ export default function CaseSystem({
 
         <div className="system-block">
           <p data-reveal="up" className="system-label">
-            <span>02</span> Typeface
+            <span>02</span> {t.typeface}
           </p>
           <div className="case-type">
             <p
               data-reveal="specimen"
               className="case-specimen"
-              aria-label={`Aa ${typeface}`}
+              aria-label={t.specimen(typeface)}
             >
               <span aria-hidden="true">A</span>
               <span aria-hidden="true">a</span>
@@ -105,7 +108,7 @@ export default function CaseSystem({
       <div className="system-pair">
         <div className="system-block">
           <p data-reveal="up" className="system-label">
-            <span>03</span> Scale
+            <span>03</span> {t.scale}
           </p>
           <ul data-reveal="rows" className="case-scale">
             {scale.map(({ step, role, size, sample }) => (
@@ -123,7 +126,7 @@ export default function CaseSystem({
 
         <div className="system-block">
           <p data-reveal="up" className="system-label">
-            <span>04</span> Shape
+            <span>04</span> {t.shape}
           </p>
           <ul data-reveal="rows" className="case-shape">
             {shape.map(({ kind, label, value }) => (

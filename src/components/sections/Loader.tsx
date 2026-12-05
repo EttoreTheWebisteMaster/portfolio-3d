@@ -9,6 +9,9 @@ import { fetchModel, getLoading } from "@/lib/loading";
 import { enterSilently, hasSoundChoice } from "@/lib/sound";
 
 import LoaderChoice from "./LoaderChoice";
+import { ui } from "@/content/copy";
+
+const t = ui.loader;
 
 const C = 160;
 const R = 150;
@@ -213,10 +216,10 @@ export default function Loader() {
       const pct = Math.floor(loaded * 100);
       if (pct !== percent && label.current) {
         percent = pct;
-        label.current.textContent = `Loading · ${pct}`;
+        label.current.textContent = `${t.percent} ${pct}`;
         bar.current?.setAttribute("aria-valuenow", String(pct));
         if (pct === 100 && status.current && !hasSoundChoice())
-          status.current.textContent = "Loaded. Choose sound or silence.";
+          status.current.textContent = t.loaded;
       }
       const counted0 = countT >= count;
       // It lands on 0 only when everything is in.
@@ -235,7 +238,7 @@ export default function Loader() {
         String(Math.min(Math.max(countT, 0) / count, 1))
       );
       if (landed && !paused && !hasSoundChoice()) {
-        if (status.current) status.current.textContent = "Entering in silence.";
+        if (status.current) status.current.textContent = t.silent;
         enterSilently();
       }
       // Loaded and counted down, it holds on 0 until the visitor has chosen sound or silence.
@@ -293,7 +296,7 @@ export default function Loader() {
       data-phase={phase}
       role="dialog"
       aria-modal="true"
-      aria-label="Loading"
+      aria-label={t.label}
     >
       <div className="loader-pane loader-pane-top" />
       <div className="loader-pane loader-pane-bottom" />
@@ -301,10 +304,8 @@ export default function Loader() {
       <div className="loader-leak loader-leak-a" />
       <div className="loader-leak loader-leak-b" />
 
-      <p className="loader-corner loader-corner-a load-label">
-        Portfolio · 2026
-      </p>
-      <p className="loader-corner loader-corner-b load-label">Turin, Italy</p>
+      <p className="loader-corner loader-corner-a load-label">{t.corner}</p>
+      <p className="loader-corner loader-corner-b load-label">{t.place}</p>
 
       <div ref={leader} className="leader" aria-hidden="true">
         <div className="sweep">
@@ -335,24 +336,22 @@ export default function Loader() {
         <div className="loader-info">
           <p className="load-label" aria-hidden="true">
             <span ref={label} className="loader-pct">
-              Loading · 0
+              {t.percent} 0
             </span>
           </p>
           <span
             ref={bar}
             className="loader-line"
             role="progressbar"
-            aria-label="Loading"
+            aria-label={t.label}
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={0}
           >
             <span ref={line} />
           </span>
-          <p className="loader-name">Ettore Serra</p>
-          <p className="load-label">
-            Designer &amp; engineer · Turin, or remote
-          </p>
+          <p className="loader-name">{t.name}</p>
+          <p className="load-label">{ui.role}</p>
         </div>
         <LoaderChoice ref={choice} onPause={pause} />
       </div>

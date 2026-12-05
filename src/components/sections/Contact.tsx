@@ -1,13 +1,8 @@
 import ContactActions from "@/components/sections/ContactActions";
 import ContactStage from "@/components/sections/ContactStage";
+import { ui } from "@/content/copy";
 
-/** The end credits: label over value, in the billing-block language of the hero. */
-const credits = [
-  ["Design & development", "Ettore Serra"],
-  ["Cast", "ROB-092 and Claude"],
-  ["Shot in", "Turin, Italy · 2026"],
-  ["Built with", "Next.js · Three.js · GSAP"],
-] as const;
+const t = ui.contact;
 
 /** Contact: the dark floor, the lamp and the falling robots are in the 3D set behind; this layer is the headline, the three actions and the end credits. */
 export default function Contact() {
@@ -18,7 +13,7 @@ export default function Contact() {
       data-theme="screen"
       className="page contact"
     >
-      <h2 className="sr-only">Contact Ettore Serra</h2>
+      <h2 className="sr-only">{t.heading}</h2>
 
       <div className="contact-layout">
         <p
@@ -27,11 +22,10 @@ export default function Contact() {
           className="fx contact-headline"
           aria-hidden
         >
-          Let&rsquo;s work <mark>together</mark>
+          {t.headline[0]} <mark>{t.headline[1]}</mark>
         </p>
         <p data-fx="text" data-depth="0.3" className="fx contact-pitch">
-          Open to frontend and full-stack roles. Turin or remote, employee or
-          freelance.
+          {t.pitch}
         </p>
         <div data-fx="item" data-depth="0.18" className="fx">
           <ContactActions />
@@ -41,14 +35,20 @@ export default function Contact() {
       <ContactStage />
 
       <dl data-fx="item" data-depth="0.1" className="fx contact-credits">
-        {credits.map(([term, value]) => (
+        {t.credits.map(([term, value]) => (
           <div key={term}>
             <dt>{term}</dt>
             <dd>{value}</dd>
           </div>
         ))}
+        <div>
+          <dt>{t.llmsLabel}</dt>
+          <dd>
+            <a href="/llms.txt">{t.llmsLink}</a>
+          </dd>
+        </div>
       </dl>
-      <p className="sr-only">Robot model by Quaternius, CC0.</p>
+      <p className="sr-only">{t.modelCredit}</p>
     </section>
   );
 }

@@ -7,6 +7,7 @@ import { gsap } from "@/lib/gsap";
 import { journey } from "@/lib/journey";
 import { pad } from "@/lib/pages";
 import { PROJECTS, view } from "@/lib/projects";
+import { ui } from "@/content/copy";
 
 type Props = {
   active: number;
@@ -266,7 +267,7 @@ export default function ProjectsIndex({ active, onPick }: Readonly<Props>) {
           if (!gliding.current)
             settle.current = window.setTimeout(() => loop(el), SETTLE);
         }}
-        aria-label="All projects"
+        aria-label={ui.projects.all}
         onKeyDown={e => {
           const dir =
             e.key === "ArrowDown" || e.key === "ArrowRight"

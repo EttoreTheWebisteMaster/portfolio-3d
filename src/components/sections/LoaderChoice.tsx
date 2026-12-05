@@ -9,6 +9,7 @@ import {
 
 import Button from "@/components/ui/Button";
 import { chooseSound, hasSoundChoice, subscribeMuted } from "@/lib/sound";
+import { ui } from "@/content/copy";
 
 type Props = Readonly<{
   ref: Ref<HTMLDivElement>;
@@ -64,12 +65,12 @@ export default function LoaderChoice({ ref, onPause }: Props) {
         next?.focus();
       }}
     >
-      <p className="loader-note load-label">Best with sound on</p>
+      <p className="loader-note load-label">{ui.loader.note}</p>
       <Button onClick={() => chooseSound(true)} {...hover}>
-        Enter with sound
+        {ui.loader.withSound}
       </Button>
       <Button variant="secondary" onClick={() => chooseSound(false)} {...hover}>
-        Enter in silence
+        {ui.loader.inSilence}
       </Button>
     </div>
   );

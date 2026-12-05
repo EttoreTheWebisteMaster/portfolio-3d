@@ -9,6 +9,7 @@ import PageSnap from "@/components/sections/PageSnap";
 import Projects from "@/components/sections/Projects";
 import Stage from "@/components/sections/Stage";
 import CursorTip from "@/components/ui/CursorTip";
+import { ui } from "@/content/copy";
 
 export default function JourneyLayout({
   children,
@@ -17,8 +18,6 @@ export default function JourneyLayout({
     <>
       <Loader />
       <main className="relative">
-        {/* Outside the pages: they go inert when off-screen, and the page always needs its one h1. */}
-        <h1 className="sr-only">Ettore Serra, designer and engineer</h1>
         <Stage />
         <Navbar />
         <Hero />
@@ -29,8 +28,9 @@ export default function JourneyLayout({
         <PageSnap />
         <PageMotion />
         {/* Above every canvas, so a held robot never covers its own label. */}
-        <CursorTip label="Grab" variant="grab" />
-        <CursorTip label="Drop" variant="drop" />
+        <CursorTip label={ui.cursor.grab} variant="grab" />
+        <CursorTip label={ui.cursor.drop} variant="drop" />
+        {/* Each journey route renders the page's one h1; a case study renders its own title instead. */}
         {children}
       </main>
     </>
