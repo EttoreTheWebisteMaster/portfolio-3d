@@ -69,8 +69,9 @@ const BONES = ["Shoulder", "UpperArm", "LowerArm"] as const;
 
 type Joint = {
   bone: THREE.Object3D;
-  /** Where it is easing to (before `talk`), and where it is now. */
+  /** Where it is easing to (before `talk`), a halfway follower, and where it is now. */
   goal: THREE.Vector3;
+  mid: THREE.Vector3;
   now: THREE.Vector3;
   /** What was added last frame, taken back out before the mixer poses the bone again. */
   added: THREE.Vector3;
@@ -80,7 +81,10 @@ type Gestures = {
   joints: Map<string, Joint>;
   next: number;
   last: number;
+  /** The phrase's brow lift, and two followers easing toward it. */
   brow: number;
+  browMid: number;
+  browNow: number;
 };
 
 /** His arms, spine and neck, for speech gestures on top of the mixer's pose. Null if the rig lacks the forearms (three drops the dot: `LowerArm.L` is `LowerArmL`). */
@@ -97,12 +101,13 @@ export function makeGestures(scene: THREE.Object3D): Gestures | null {
       joints.set(o.name, {
         bone: o,
         goal: new THREE.Vector3(),
+        mid: new THREE.Vector3(),
         now: new THREE.Vector3(),
         added: new THREE.Vector3(),
       });
   });
   return joints.has("LowerArmL") && joints.has("LowerArmR")
-    ? { joints, next: 0, last: -1, brow: 0 }
+    ? { joints, next: 0, last: -1, brow: 0, browMid: 0, browNow: 0 }
     : null;
 }
 
@@ -150,29 +155,43 @@ function phrase(g: Gestures) {
 }
 
 /**
- * Speech gestures, after `mixer.update`. Every phrase (0.8 to 1.8 s) he moves into a new gesture with his shoulders, arms, spine
+ * Speech gestures, after `mixer.update`. Every phrase (1.3 to 2.5 s) he moves into a new gesture with his shoulders, arms, spine
  * and head; raised forearms keep small beats on the words. `talk` (0–1) eases all of it in and out. Returns a brow lift.
  */
 export function gesture(g: Gestures, talk: number, time: number, dt: number) {
   if (talk > 0.01 && time >= g.next) {
-    g.next = time + 0.8 + Math.random();
+    g.next = time + 1.3 + Math.random() * 1.2;
     phrase(g);
   }
   for (const [name, j] of g.joints) {
     const hand = name.startsWith("LowerArm");
     // The hands lead; shoulders, spine and head follow a beat behind, like a body behind its gesture.
-    const rate = hand ? 5 : 3.5;
-    j.now.set(
-      THREE.MathUtils.damp(j.now.x, j.goal.x * talk, rate, dt),
-      THREE.MathUtils.damp(j.now.y, j.goal.y * talk, rate, dt),
-      THREE.MathUtils.damp(j.now.z, j.goal.z * talk, rate, dt)
+    // Two damps in a row ease in as well as out, so a new gesture never starts with a jerk.
+    const rate = hand ? 6 : 4.5;
+    const { goal, mid, now } = j;
+    mid.set(
+      THREE.MathUtils.damp(mid.x, goal.x * talk, rate, dt),
+      THREE.MathUtils.damp(mid.y, goal.y * talk, rate, dt),
+      THREE.MathUtils.damp(mid.z, goal.z * talk, rate, dt)
     );
-    j.added.copy(j.now);
+    now.set(
+      THREE.MathUtils.damp(now.x, mid.x, rate, dt),
+      THREE.MathUtils.damp(now.y, mid.y, rate, dt),
+      THREE.MathUtils.damp(now.z, mid.z, rate, dt)
+    );
+    j.added.copy(now);
     if (hand)
       j.added.x +=
-        0.12 * j.now.x * Math.sin(time * 7 + (name.endsWith("L") ? 0 : 1.6));
+        0.07 * now.x * Math.sin(time * 4.5 + (name.endsWith("L") ? 0 : 1.6));
     if (name === "Abdomen") j.added.y += talk * 0.03 * Math.sin(time * 1.3);
     add(j.bone, j.added, 1);
   }
-  return g.brow * talk;
+  // Like a face, brows lift a little quicker than they fall, and ease both ways.
+  const lift = g.brow * talk;
+  const rate = lift > g.browNow ? 4 : 2.5;
+  g.browMid = THREE.MathUtils.damp(g.browMid, lift, rate, dt);
+  g.browNow = THREE.MathUtils.damp(g.browNow, g.browMid, rate, dt);
+  // And on top, a small lift on the stressed words, as a face moves along with its voice.
+  const beat = Math.max(0, Math.sin(time * 2.9));
+  return g.browNow + talk * 0.15 * beat * beat;
 }
