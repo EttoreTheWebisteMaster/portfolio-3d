@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import MenuOverlay from "@/components/sections/MenuOverlay";
+import Logo from "@/components/ui/Logo";
 import MenuButton from "@/components/ui/MenuButton";
 import { journey } from "@/lib/journey";
 import { PAGES, pad } from "@/lib/pages";
@@ -114,31 +115,7 @@ export default function Navbar() {
     <>
       <MenuOverlay open={open} tone={tone} items={menuLinks} />
       <header className="bar-veil fixed inset-x-0 top-0 z-10 bar">
-        <Link href="/" className="logo" aria-label={ui.nav.home}>
-          <span>
-            <b>E</b>
-            <i aria-hidden="true">
-              <em>
-                <span>t</span>
-                <span>t</span>
-                <span>o</span>
-                <span>r</span>
-                <span>e</span>
-              </em>
-            </i>
-          </span>
-          <span>
-            <b>S</b>
-            <i aria-hidden="true">
-              <em>
-                <span>e</span>
-                <span>r</span>
-                <span>r</span>
-                <span>a</span>
-              </em>
-            </i>
-          </span>
-        </Link>
+        <Logo />
         <nav aria-label={ui.nav.primary} className="hidden md:block">
           <div className="nav-links">
             {links.map(link => (

@@ -73,7 +73,7 @@ const STEEL: Record<
 };
 
 /** His polished metal: gold for the yellow parts, steel for the grey, gunmetal for the dark. The studio around him gives it something to reflect. */
-function steel(name: string, flatShading: boolean) {
+export function steel(name: string, flatShading: boolean) {
   const p = PALETTE[name];
   return new THREE.MeshPhysicalMaterial({
     name,
@@ -89,6 +89,9 @@ function steel(name: string, flatShading: boolean) {
 
 /** The point between his eyes, in the head bone's own space (on the visor's centre line): the push-in ends dead centre on it. */
 const EYE = { x: 0, y: 0.0064, z: 0.0075 };
+
+/** "Hello" in his droid talk: when each chirp lands, in seconds into the wave. */
+const HELLO = [0.35, 0.55, 1.05, 1.3];
 
 export default function HeroRobot({
   progress,
@@ -159,6 +162,8 @@ export default function HeroRobot({
   const emphasis = useRef(0);
   const offset = useRef({ x: 0, y: 0 });
   const waved = useRef(false);
+  /** How many chirps of his hello he has said. */
+  const said = useRef(HELLO.length);
   const oneShot = useRef<THREE.AnimationAction | null>(null);
   const hover = useRef(false);
   const wantDance = useRef(false);
@@ -210,7 +215,16 @@ export default function HeroRobot({
     if (!waved.current && home) {
       waved.current = true;
       playOnce("Wave", 0.35);
+      said.current = 0;
     }
+    // And he says hello as he waves.
+    const hi = oneShot.current;
+    if (said.current < HELLO.length && hi?.getClip().name === "Wave") {
+      if (hi.time >= HELLO[said.current]) {
+        said.current++;
+        play("chirp");
+      }
+    } else said.current = HELLO.length;
     if (wantDance.current) {
       wantDance.current = false;
       if (!oneShot.current && home) playOnce("Dance", 0.5);

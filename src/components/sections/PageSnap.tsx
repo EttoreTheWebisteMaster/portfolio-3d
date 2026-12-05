@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useRef } from "react";
 
 import { caseState, diveState } from "@/lib/caseMotion";
@@ -24,6 +25,8 @@ const GESTURE_GAP_MS = 150;
 /** Snap scroll: every page is one gesture. Wheel, swipe, keys, links and the scrollbar all land on a page. */
 export default function PageSnap() {
   const veil = useRef<HTMLDivElement>(null);
+  // The route being rendered: on a client navigation in (from the 404), the address bar still shows the old URL when this mounts.
+  const route = usePathname();
 
   useGSAP(() => {
     const pages = gsap.utils.toArray<HTMLElement>("[data-page]");
@@ -54,9 +57,7 @@ export default function PageSnap() {
           (page.path === "/" && path === "/")
       );
     // A case study is a layer over Projects: opened from a link, it lands on that page.
-    const landed = window.location.pathname.startsWith("/projects/")
-      ? 1
-      : pathIndex(window.location.pathname);
+    const landed = route.startsWith("/projects/") ? 1 : pathIndex(route);
     let index = landed >= 0 ? landed : nearest();
     let busy = false;
 

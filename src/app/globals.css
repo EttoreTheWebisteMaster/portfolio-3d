@@ -2258,6 +2258,16 @@ html[data-scrub] .timecode .track::after {
     filter: blur(calc(var(--blur, 0) * 1px));
   }
 }
+/* The error set starts dark and its lights come up once the robot is ready, so he is already standing there. */
+@utility stage-dark {
+  position: absolute;
+  inset: 0;
+  background: var(--color-black);
+  transition: opacity 1200ms ease-in-out;
+  html[data-lit] & {
+    opacity: 0;
+  }
+}
 @utility stage-bg {
   position: absolute;
   inset: 0;
@@ -2275,6 +2285,62 @@ html[data-scrub] .timecode .track::after {
       color-mix(in srgb, var(--color-rim) 8%, var(--color-black)) 50%,
       var(--color-black) 100%
     );
+}
+/* 404 and crash pages: the name alone in a transparent bar, the copy over the robot's set. */
+@utility error-bar {
+  height: var(--bar-height);
+  padding: 0 var(--page-margin);
+  display: flex;
+  align-items: center;
+}
+/* Portrait: copy on top, the robot below it. Landscape: copy on the left, the robot to the right. */
+@utility error-page {
+  position: relative;
+  z-index: 1;
+  min-height: 100dvh;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  padding: calc(var(--bar-height) + var(--space-6)) var(--page-margin)
+    var(--space-6);
+  text-align: center;
+  @media (max-height: 520px) {
+    padding-top: calc(var(--bar-height) + var(--space-2));
+    padding-bottom: var(--space-4);
+  }
+  @media (min-aspect-ratio: 1/1) {
+    align-content: safe center;
+    justify-items: start;
+    text-align: left;
+  }
+}
+@utility error-copy {
+  display: grid;
+  gap: var(--space-6);
+  max-width: 32rem;
+  text-shadow: 0 2px 24px var(--color-black);
+  /* Landscape phone: everything fits above the fold. */
+  @media (max-height: 520px) {
+    gap: var(--space-4);
+  }
+  /* Nothing pops in: each line rises into place, one after another. */
+  & > * {
+    animation: bar-text-in 900ms var(--ease-cinema) backwards;
+  }
+  & > :nth-child(2) {
+    animation-delay: 120ms;
+  }
+  & > :nth-child(3) {
+    animation-delay: 240ms;
+  }
+  & > :nth-child(4) {
+    animation-delay: 360ms;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    & > * {
+      animation: none;
+    }
+  }
 }
 /* One full-screen page. Pages sit above the stage and snap one gesture at a time. */
 @utility page {
