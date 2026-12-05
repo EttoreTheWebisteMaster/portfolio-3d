@@ -1,4 +1,4 @@
-/** About: ROB-092’s indexed answers (SEO plan §3). All eight are in the HTML; the chat reveals them. Keywords route a typed question, first match wins. */
+/** About: ROB-092’s indexed answers (SEO plan §3). All of them are in the HTML; the chat reveals them. Keywords route a typed question, first match wins. */
 export const faq = [
   {
     id: "who",
@@ -49,7 +49,7 @@ export const faq = [
     id: "infn",
     question: "What did he do at INFN?",
     answer:
-      "From October 2023 to December 2025, Ettore Serra was the only developer on his team at INFN, the Italian National Institute for Nuclear Physics. He redesigned and rebuilt INFN Data Cloud, the interface researchers use to deploy and manage cloud resources, and presented the work himself.",
+      "From October 2023 to December 2025, Ettore Serra was the only developer on his team at INFN, the Italian National Institute for Nuclear Physics. He redesigned and rebuilt INFN Data Cloud, the interface researchers use to deploy and manage cloud resources, and presented it at ISGC 2024 in Taipei.",
     keywords: [
       "infn",
       "nuclear",
@@ -57,13 +57,25 @@ export const faq = [
       "research",
       "last",
       "last job",
+      "company",
+      "employer",
+    ],
+  },
+  {
+    id: "before",
+    question: "Where did he work before INFN?",
+    answer:
+      "From 2021 to 2023, Ettore was a full-stack developer at ICP Informatica in Turin, working on myEsperto, management software for businesses. In the same years he co-founded External Zone, a web agency.",
+    keywords: [
+      "before",
       "previous",
       "worked",
-      "company",
       "experience",
-      "employer",
       "cv",
-      "before",
+      "career",
+      "icp",
+      "esperto",
+      "first job",
     ],
   },
   {
@@ -167,6 +179,7 @@ export const faq = [
 /** Order the typed-question matcher tries topics in: specific ones first, the catch-alls (“do”, “who”) last. */
 export const faqMatchOrder = [
   "reach",
+  "before",
   "infn",
   "site",
   "based",
@@ -182,6 +195,14 @@ export const rob = {
     "Hi, I’m ROB-092, his AI publicist. Ask about his work, his stack, or what he’s building next.",
   fallback:
     "I only know what’s on his CV. For anything else, ask Ettore directly: his email is one page down.",
+  /** Gemini could not answer a typed question (offline, busy, down): the question goes back in the field. */
+  offline: "I couldn’t answer that just now. Send it again in a moment.",
+  /** Gemini's quota is spent: the field goes, the suggestions stay. */
+  spent:
+    "I’ve answered all I can for today. The questions below still work, and his email is one page down.",
+  /** Follows the answer to a visitor's last typed question of the day. */
+  capped:
+    "That was your last question for today. The ones below still work, and his email is one page down.",
   firstMeta: "Nice to meet you",
   speaker: "ROB",
   name: "ROB-092",

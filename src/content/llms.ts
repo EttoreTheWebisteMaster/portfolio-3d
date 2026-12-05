@@ -7,6 +7,10 @@ export const llms = {
     based: "Based in",
     since: "Working since",
     infn: "INFN, Italian National Institute for Nuclear Physics",
+    before: "Before INFN",
+    now: "Since 2026",
+    education: "Education",
+    languages: "Languages",
     stack: "Stack",
     heroLine: "Homepage line, in his own words",
     website: "Website",
@@ -18,11 +22,17 @@ export const llms = {
   disambiguation:
     "Ettore Serra (not to be confused with the WWI officer who published Ungaretti’s “Il porto sepolto” in 1916)",
   role: "designer and software engineer (frontend and full stack, UX/UI)",
-  based: "Turin, Italy. Works in English and Italian.",
-  since: "2021 (freelance 2021–2023)",
-  infn: "October 2023–December 2025, the only developer on his team; redesigned and rebuilt INFN Data Cloud",
+  based: "Turin, Italy. Open to remote work.",
+  since: "2021",
+  infn: "October 2023–December 2025, the only developer on his team; redesigned and rebuilt INFN Data Cloud and presented it at ISGC 2024 in Taipei",
+  before:
+    "full-stack developer at ICP Informatica in Turin (2021–2023), building the myEsperto management software; in the same years, co-founded the web agency External Zone",
+  now: "independent developer and designer, working on AI agents, LLM APIs and 3D web interfaces",
+  education:
+    "IT Expert Diploma, I.I.S. Europa Unita, Chivasso (2015–2020); Harvard CS50 and CS50 AI; Google UX Design; PortSwigger Web Security Academy",
+  languages: "Italian (native), English (C2), French (basic)",
   stack:
-    "React, Next.js, TypeScript, Three.js and React Three Fiber, GSAP, Swift and SwiftUI, Python, Figma",
+    "React, Next.js, TypeScript, Node.js, Tailwind CSS, Three.js and React Three Fiber, GSAP, Python and FastAPI, Swift and SwiftUI, Docker, Figma",
   heroLine:
     "If any sufficiently advanced technology is indistinguishable from magic, does that make me a wizard? (the first half is Arthur C. Clarke’s third law)",
   projects: [
