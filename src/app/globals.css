@@ -2797,11 +2797,6 @@ html[data-scrub] .timecode .track::after {
   overflow: clip;
   /* The list sizes itself: a drum where it has the height, a strip where it does not (under the screen, or a short laptop), nothing where even a strip would not fit. */
   container-type: size;
-  & > * {
-    @container (height < 44px) {
-      display: none;
-    }
-  }
   /* The index becomes a swipeable strip: every project is one tap away. */
   @container (height < 120px) {
     & .prog-row .yr {
@@ -2856,6 +2851,13 @@ html[data-scrub] .timecode .track::after {
           background: color-mix(in srgb, var(--color-cream) 9%, transparent);
         }
       }
+    }
+  }
+  /* Not even room for one line of titles: nothing. After the strip, so it wins at the same specificity. */
+  @container (height < 32px) {
+    & .projects-index,
+    & .projects-pick {
+      display: none;
     }
   }
 }

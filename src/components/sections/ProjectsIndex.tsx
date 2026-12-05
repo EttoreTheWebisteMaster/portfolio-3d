@@ -154,15 +154,17 @@ export default function ProjectsIndex({ active, onPick }: Readonly<Props>) {
     placed.current = true;
   }, [active]);
 
-  // Re-lay on resize and orientation change; free the tween on unmount.
+  // Re-lay whenever the list's box changes size (resize, orientation, the column around it): its height picks drum or strip.
+  // Free the tween on unmount.
   useEffect(() => {
     const redo = () => render();
     redo();
-    window.addEventListener("resize", redo);
+    const watch = new ResizeObserver(redo);
+    if (box.current) watch.observe(box.current);
     const p = pos.current;
     const el = list.current;
     return () => {
-      window.removeEventListener("resize", redo);
+      watch.disconnect();
       gsap.killTweensOf(p);
       if (el) gsap.killTweensOf(el);
       window.clearTimeout(settle.current);
