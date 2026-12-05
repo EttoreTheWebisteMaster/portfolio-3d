@@ -36,8 +36,9 @@ const rowAt = (x: number, y: number) => {
   return row ? Number(row.dataset.row) : null;
 };
 
-/** Portrait screens: the index is a strip that scrolls under the thumb, and only a tap picks a project. */
-const strip = () => window.matchMedia("(max-aspect-ratio: 1/1)").matches;
+/** Too little height for the drum (under the screen, or a short laptop): the CSS lays the index out as a strip that scrolls under the thumb, and only a tap picks a project. */
+const strip = (el: HTMLElement | null) =>
+  !!el && getComputedStyle(el).display === "flex";
 /** The strip loops: a copy of the list either side of the real one (0), so past the last project comes the first. */
 const COPIES = [-1, 0, 1] as const;
 const REAL = "li:not([data-copy])";
@@ -55,7 +56,7 @@ const loop = (el: HTMLElement) => {
 /** The strip has stopped this long: it may jump a lap without cutting a fling short. */
 const SETTLE = 120;
 
-/** The programme: a drum that loops from three projects up. The selected project always sits in the middle; scroll, swipe, the arrow keys or a click turn it. On a portrait screen it is a free-scrolling strip instead. */
+/** The programme: a drum that loops from three projects up. The selected project always sits in the middle; scroll, swipe, the arrow keys or a click turn it. Where the height is short it is a free-scrolling strip instead. */
 export default function ProjectsIndex({ active, onPick }: Readonly<Props>) {
   const box = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLUListElement>(null);
@@ -79,7 +80,7 @@ export default function ProjectsIndex({ active, onPick }: Readonly<Props>) {
   const render = () => {
     const el = list.current;
     if (!el) return;
-    if (strip()) {
+    if (strip(el)) {
       gsap.set(el.querySelectorAll("li"), {
         clearProps: "transform,opacity,visibility",
         "--near": 0,
@@ -116,7 +117,7 @@ export default function ProjectsIndex({ active, onPick }: Readonly<Props>) {
     // The strip centres the picked project, with its neighbours either side: the row that has the focus (the keys move it on
     // the real list), else the copy of it nearest the middle.
     const el = list.current;
-    if (!el || !strip()) return;
+    if (!el || !strip(el)) return;
     const mid = el.scrollLeft + el.clientWidth / 2;
     const focused = el.querySelector<HTMLElement>(
       `[data-row="${active}"]:focus`
@@ -205,7 +206,7 @@ export default function ProjectsIndex({ active, onPick }: Readonly<Props>) {
       pick.current((now.current + dir + N) % N);
     };
     const wheel = (e: WheelEvent) => {
-      if (!over(e) || strip()) return;
+      if (!over(e) || strip(list.current)) return;
       e.preventDefault();
       if (e.timeStamp - seen > IDLE) acc = 0;
       seen = e.timeStamp;
@@ -220,7 +221,7 @@ export default function ProjectsIndex({ active, onPick }: Readonly<Props>) {
     };
     const move = (e: TouchEvent) => {
       // On the strip a swipe only scrolls it.
-      if (!over(e) || strip()) return;
+      if (!over(e) || strip(list.current)) return;
       const t = e.touches[0];
       const d = from.y - t.clientY;
       if (Math.abs(d) < SWIPE_STEP) return;

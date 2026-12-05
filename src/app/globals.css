@@ -2308,7 +2308,8 @@ html[data-scrub] .timecode .track::after {
 @utility hero-name {
   @apply hero-out type-marquee-xl uppercase;
   position: absolute;
-  top: calc(var(--bar-height) + var(--space-9));
+  /* Follows the height on short screens, as the robot does, so his head stays under the name. */
+  top: min(calc(var(--bar-height) + var(--space-9)), 18.5dvh);
   inset-inline: var(--page-margin);
   font-size: min(
     var(--text-marquee-xl),
@@ -2387,6 +2388,11 @@ html[data-scrub] .timecode .track::after {
   @media (max-width: 639px) {
     bottom: calc(var(--bar-height) + var(--space-5));
   }
+  /* Short laptop: the 3D name sits lower against the height, so the copy stacks tighter and stays under it. */
+  @media (min-aspect-ratio: 1/1) and (max-height: 760px) {
+    bottom: calc(var(--bar-height) + var(--space-5));
+    gap: var(--space-3);
+  }
   /* Landscape phone: tight stack that clears the top bar. */
   @media (max-height: 520px) {
     bottom: calc(var(--bar-height) + var(--space-3));
@@ -2428,7 +2434,7 @@ html[data-scrub] .timecode .track::after {
   color: var(--color-cream);
   text-shadow: 0 0 var(--space-5)
     color-mix(in srgb, var(--color-black) 75%, transparent);
-  @media (max-height: 520px), (max-width: 639px) {
+  @media (max-height: 760px), (max-width: 639px) {
     font-size: var(--text-poster-m);
   }
 }
@@ -2538,6 +2544,10 @@ html[data-scrub] .timecode .track::after {
   grid-column: 1 / 8;
   grid-row: 1;
   aspect-ratio: 16 / 9;
+  /* Wide but short (old laptops): the screen ends by 70% of the height, as on a desktop, so the crowd never covers more than its foot. */
+  @media (min-aspect-ratio: 1/1) {
+    max-width: calc((70dvh - var(--bar-height) - var(--space-8)) * 16 / 9);
+  }
   /* Short landscape: the screen is never taller than the room between the bars. */
   @media (max-height: 520px) and (min-aspect-ratio: 1/1) {
     max-width: calc(
@@ -2559,12 +2569,6 @@ html[data-scrub] .timecode .track::after {
   container-type: size;
   isolation: isolate;
   pointer-events: auto;
-  /* Too short for a readable index: the details alone fill the column. */
-  @container (height < 340px) {
-    & .projects-list {
-      display: none;
-    }
-  }
   /* Side by side on a short screen: the title and the keys fill the column. */
   @container (height < 300px) {
     & .projects-lead {
@@ -2614,56 +2618,6 @@ html[data-scrub] .timecode .track::after {
       @media (max-height: 740px) {
         height: 44px;
         margin-top: var(--space-2);
-      }
-    }
-    & .prog-row .yr {
-      display: none;
-    }
-    /* The strip scrolls freely under the thumb; only a tap picks a project, which then carries its own underline. */
-    & .projects-pick {
-      display: none;
-    }
-    & .projects-index {
-      display: flex;
-      gap: var(--space-2);
-      overflow-x: auto;
-      overscroll-behavior-x: contain;
-      scrollbar-width: none;
-      touch-action: pan-x;
-      mask-image: linear-gradient(
-        to right,
-        transparent,
-        black 10%,
-        black 85%,
-        transparent
-      );
-      &::-webkit-scrollbar {
-        display: none;
-      }
-      & > li {
-        position: static;
-        flex: none;
-        height: 100%;
-        margin-top: 0;
-        visibility: visible;
-      }
-      & > li[data-copy] {
-        display: block;
-      }
-      & .prog-row {
-        grid-template-columns: auto auto;
-        justify-content: start;
-        gap: var(--space-2);
-        padding-inline: var(--space-3);
-        border-bottom: 2px solid transparent;
-        & .ti {
-          font-size: 22px;
-          white-space: nowrap;
-        }
-        &[aria-current] {
-          border-bottom-color: var(--color-yellow);
-          background: color-mix(in srgb, var(--color-cream) 9%, transparent);
-        }
       }
     }
   }
@@ -2840,6 +2794,70 @@ html[data-scrub] .timecode .track::after {
   flex: 1;
   min-height: 0;
   margin-top: var(--space-5);
+  overflow: clip;
+  /* The list sizes itself: a drum where it has the height, a strip where it does not (under the screen, or a short laptop), nothing where even a strip would not fit. */
+  container-type: size;
+  & > * {
+    @container (height < 44px) {
+      display: none;
+    }
+  }
+  /* The index becomes a swipeable strip: every project is one tap away. */
+  @container (height < 120px) {
+    & .prog-row .yr {
+      display: none;
+    }
+    /* The strip scrolls freely under the thumb; only a tap picks a project, which then carries its own underline. */
+    & .projects-pick {
+      display: none;
+    }
+    & .projects-index {
+      /* One row tall at the top of the room, whatever height is left. */
+      bottom: auto;
+      height: min(100%, var(--space-7));
+      display: flex;
+      gap: var(--space-2);
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+      touch-action: pan-x;
+      mask-image: linear-gradient(
+        to right,
+        transparent,
+        black 10%,
+        black 85%,
+        transparent
+      );
+      &::-webkit-scrollbar {
+        display: none;
+      }
+      & > li {
+        position: static;
+        flex: none;
+        height: 100%;
+        margin-top: 0;
+        visibility: visible;
+      }
+      & > li[data-copy] {
+        display: block;
+      }
+      & .prog-row {
+        grid-template-columns: auto auto;
+        justify-content: start;
+        gap: var(--space-2);
+        padding-inline: var(--space-3);
+        border-bottom: 2px solid transparent;
+        & .ti {
+          font-size: 22px;
+          white-space: nowrap;
+        }
+        &[aria-current] {
+          border-bottom-color: var(--color-yellow);
+          background: color-mix(in srgb, var(--color-cream) 9%, transparent);
+        }
+      }
+    }
+  }
 }
 @utility projects-index {
   position: absolute;
