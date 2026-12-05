@@ -119,11 +119,15 @@ export default function AboutAsk() {
     if (!reply) return;
     const start = performance.now();
     asking.speaking = true;
+    let said = 0;
     const tick = () => {
       const n = Math.min(
         reply.length,
         Math.floor(((performance.now() - start) / 1000) * SPEED)
       );
+      // He babbles a robot syllable on most words as they type on.
+      if (/\s/.test(reply.slice(said, n)) && Math.random() < 0.7) play("chirp");
+      said = n;
       setShown(n);
       if (n < reply.length) {
         timer.current = requestAnimationFrame(tick);

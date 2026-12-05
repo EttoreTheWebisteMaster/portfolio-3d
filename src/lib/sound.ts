@@ -5,7 +5,7 @@ const LEVEL_KEY = "sound-volume";
 export const DEFAULT_VOLUME = 0.75;
 /** The quietest audible level: dragging below it is the same as muting. */
 export const MIN_VOLUME = 0.25;
-type Kind = "pop" | "thud" | "ooh" | "step";
+type Kind = "pop" | "thud" | "ooh" | "step" | "chirp";
 
 let ctx: AudioContext | null = null;
 let armed = false;
@@ -176,6 +176,13 @@ export function play(kind: Kind) {
     // A soft metallic footfall: a short ring over a low tap.
     tone("triangle", 1100, 520, 0.05, 0.02);
     tone("sine", 150, 70, 0.08, 0.05);
+  } else if (kind === "chirp") {
+    // A robot syllable: a short warbled glide, up or down, at a random pitch, with a quiet octave on top.
+    const from = 420 + Math.random() * 520;
+    const to = from * (Math.random() < 0.5 ? 0.6 : 1.5);
+    const seconds = 0.05 + Math.random() * 0.06;
+    tone("triangle", from, to, seconds, 0.035);
+    tone("sine", from * 2, to * 2, seconds, 0.01);
   } else {
     tone("sine", 330, 420, 0.5, 0.04);
     tone("sine", 495, 630, 0.5, 0.02);
