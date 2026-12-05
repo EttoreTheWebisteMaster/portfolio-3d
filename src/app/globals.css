@@ -4760,14 +4760,6 @@ html[data-scrub] .timecode .track::after {
   scroll-snap-type: y proximity;
   transform-origin: 50% 40%;
   outline: none;
-  /* Scrolled, the copy fades out before it reaches the navbar, so the two never overlap. */
-  &[data-scrolled] {
-    mask-image: linear-gradient(
-      to bottom,
-      transparent var(--bar-height),
-      var(--color-black) calc(var(--bar-height) + var(--space-6))
-    );
-  }
 }
 /* The corner X, under the navbar. Closes the case study; Esc does the same. */
 @utility case-close {

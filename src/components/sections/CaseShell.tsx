@@ -216,18 +216,7 @@ export default function CaseShell({
       aria-modal="true"
       aria-label={ui.caseStudy.dialog}
     >
-      <div
-        ref={scroll}
-        className="case-scroll"
-        data-case-scroll
-        tabIndex={-1}
-        onScroll={e =>
-          e.currentTarget.toggleAttribute(
-            "data-scrolled",
-            e.currentTarget.scrollTop > 8
-          )
-        }
-      >
+      <div ref={scroll} className="case-scroll" data-case-scroll tabIndex={-1}>
         {children}
       </div>
       <button
