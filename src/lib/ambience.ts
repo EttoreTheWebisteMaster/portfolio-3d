@@ -25,6 +25,7 @@ export function startAmbience() {
   music.loop = true;
   let gain: GainNode | null = null;
   let waiting = false;
+  let retryAt = 0;
   /** How much of the mix the trailer has, 0–1. */
   let film = 0;
 
@@ -39,24 +40,39 @@ export function startAmbience() {
     if (video) video.volume = Math.min(volumeGain(), 1) * film;
 
     // Sound opens on the visitor's first gesture: until then the music waits.
+    if (!route() || !gain || music.error) return;
+    gain.gain.value = LEVEL * (1 - film);
+    if (getVolume() === 0) {
+      if (!music.paused) music.pause();
+    } else if (music.paused) start();
+  });
+
+  /** Wires the music through the shared output (once the first gesture has opened it), so it never plays unrouted and at full level. */
+  function route() {
     const sound = soundOutput();
-    if (!sound || music.error) return;
-    if (!gain) {
+    if (sound && !gain) {
       gain = sound.ctx.createGain();
       sound.ctx
         .createMediaElementSource(music)
         .connect(gain)
         .connect(sound.out);
     }
-    gain.gain.value = LEVEL * (1 - film);
-    if (getVolume() === 0) {
-      if (!music.paused) music.pause();
-    } else if (music.paused && !waiting) {
-      waiting = true;
-      void music
-        .play()
-        .catch(() => {})
-        .finally(() => (waiting = false));
-    }
-  });
+    return sound;
+  }
+
+  /** Plays the music. A phone allows it only from inside a gesture, so the gestures try it too; the frame loop retries now and then. */
+  function start() {
+    if (waiting || performance.now() < retryAt || getVolume() === 0) return;
+    if (!route()) return;
+    waiting = true;
+    void music
+      .play()
+      .catch(() => (retryAt = performance.now() + 1000))
+      .finally(() => (waiting = false));
+  }
+  ["pointerup", "touchend", "click"].forEach(type =>
+    window.addEventListener(type, () => ((retryAt = 0), start()), {
+      passive: true,
+    })
+  );
 }

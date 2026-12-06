@@ -8,11 +8,13 @@ import { gsap, Observer, useGSAP } from "@/lib/gsap";
 import { getLoading } from "@/lib/loading";
 import {
   CUT_EVENT,
-  cruise,
+  hopEase,
   journey,
   scrub,
   setJourney,
   travelSeconds,
+  typing,
+  whenDrawn,
 } from "@/lib/journey";
 import { PAGES } from "@/lib/pages";
 import { view } from "@/lib/projects";
@@ -90,11 +92,13 @@ export default function PageSnap() {
     let hold: gsap.core.Tween | null = null;
     let cutTl: gsap.core.Timeline | null = null;
     let cutPage: HTMLElement | null = null;
+    let cancelDrawn = () => {};
     const stop = () => {
       hold?.kill();
       hold = null;
       cutTl?.kill();
       cutTl = null;
+      cancelDrawn();
       gsap.killTweensOf(window);
       if (veil.current) gsap.set(veil.current, { opacity: 0 });
       // A cut dropped half way never reaches its own clean-up: the page it was lifting must not stay faded or scaled.
@@ -123,7 +127,7 @@ export default function PageSnap() {
       });
     };
 
-    // Skipping pages: no travel through the pages in between. The veil comes up, the cut happens under it, the new page lifts out.
+    // Skipping pages: no travel through the pages in between. The veil (or the open menu) covers, the cut happens under it, the new page lifts out.
     const cut = (next: number) => {
       const target = pages[next];
       cutPage = target;
@@ -132,24 +136,34 @@ export default function PageSnap() {
         publishScroll();
         window.dispatchEvent(new CustomEvent(CUT_EVENT, { detail: next }));
       };
-      if (reduced.matches || !veil.current) {
+      // The phone's menu is already a cover: the page lands under it at once and the menu dissolves onto it (Navbar waits for the canvas), no second veil.
+      const covered = document.documentElement.hasAttribute("data-menu");
+      if (reduced.matches || !veil.current || covered) {
         land();
         release();
         return;
       }
       cutTl = gsap
         .timeline({ onComplete: release })
-        .to(veil.current, { opacity: 0.94, duration: 0.3, ease: "power2.in" })
+        .to(veil.current, { opacity: 0.94, duration: 0.22, ease: "power2.in" })
         .call(land)
+        // The veil stays up until the canvas has drawn the new page: a phone that stalls on a new scene never shows the old one, or a half-built one.
+        .call(() => {
+          cutTl?.pause();
+          cancelDrawn = whenDrawn(
+            pos => Math.round(pos) === next,
+            () => cutTl?.resume()
+          );
+        })
         .fromTo(
           target,
           { opacity: 0, scale: 1.04 },
-          { opacity: 1, scale: 1, duration: 0.7, ease: "power3.out" },
+          { opacity: 1, scale: 1, duration: 0.55, ease: "power3.out" },
           ">"
         )
         .to(
           veil.current,
-          { opacity: 0, duration: 0.6, ease: "power2.out" },
+          { opacity: 0, duration: 0.45, ease: "power2.out" },
           "<"
         )
         .set(target, { clearProps: "opacity,scale" });
@@ -180,14 +194,14 @@ export default function PageSnap() {
       gsap.to(window, {
         scrollTo: { y: top(next), autoKill: false },
         duration: reduced.matches ? 0 : travelSeconds(from, next),
-        ease: cruise,
+        ease: hopEase(from, next),
         onComplete: release,
       });
     };
 
     // Drags of the scrollbar and anything else that leaves between pages settle on the nearest one.
     const settle = () => {
-      if (busy || scrub.on || view.held || caseState.open) return;
+      if (busy || typing.on || scrub.on || view.held || caseState.open) return;
       index = nearest();
       // The End key and the scrollbar land on a page too: the address and title follow. A case study's own address is left alone, even before it has registered as open.
       if (pathIndex(window.location.pathname) >= 0) setUrl(index, false);
@@ -258,6 +272,7 @@ export default function PageSnap() {
     // Resizing keeps the journey where it is: the position is re-applied to the new page heights.
     const onResize = () => {
       measure();
+      if (typing.on) return;
       // A move in flight plays on (a phone's toolbar folds away mid-swipe all the time): it lands on the new heights when it ends.
       // Already landed and only holding off the momentum: the page it landed on keeps its top.
       if (busy) {
@@ -405,6 +420,12 @@ export default function PageSnap() {
       });
     };
 
+    // The keyboard opening makes the browser scroll to the field: put the page back before the journey reads the scroll.
+    const pin = () => {
+      if (typing.on && Math.abs(window.scrollY - top(index)) > 1)
+        window.scrollTo(0, top(index));
+    };
+    window.addEventListener("scroll", pin, { passive: true });
     window.addEventListener("scroll", publishScroll, { passive: true });
     window.addEventListener("scrollend", settle);
     window.addEventListener("keydown", onKey);
@@ -427,6 +448,7 @@ export default function PageSnap() {
         window.removeEventListener(type, keep, { capture: true })
       );
       window.removeEventListener("wheel", spin, { capture: true });
+      window.removeEventListener("scroll", pin);
       window.removeEventListener("scroll", publishScroll);
       window.removeEventListener("scrollend", settle);
       window.removeEventListener("keydown", onKey);

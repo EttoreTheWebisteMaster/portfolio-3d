@@ -27,6 +27,8 @@ const SETTLE_MAX_MS = 1200;
 const FONT_MAX_MS = 2000;
 /** The bars close in over this long, once everything has loaded. */
 const BARS_MS = 300;
+/** The keys fade and the countdown glides to the centre in this long (the CSS says the same): the split waits for it, so it starts on a centred numeral. */
+const GLIDE_MS = 420;
 /** Held on 0 before the climax: a breath of suspense. */
 const HOLD_MS = 130;
 
@@ -174,6 +176,7 @@ export default function Loader() {
     let stopped = false;
     let frozen: Animation[] = [];
     let saved = false;
+    let chosenAt = -1;
     const t0 = performance.now();
     const bars = document.querySelectorAll<HTMLElement>(".bar");
     const tick = (_: number, ms: number) => {
@@ -237,12 +240,14 @@ export default function Loader() {
         "--p",
         String(Math.min(Math.max(countT, 0) / count, 1))
       );
-      if (landed && !paused && !hasSoundChoice()) {
+      // The countdown reaching 0 is the answer (silence) and the keys leave then, loaded or not.
+      if (counted0 && !paused && !hasSoundChoice()) {
         if (status.current) status.current.textContent = t.silent;
         enterSilently();
       }
-      // Loaded and counted down, it holds on 0 until the visitor has chosen sound or silence.
-      if (landed && started && hasSoundChoice()) {
+      if (hasSoundChoice() && chosenAt < 0) chosenAt = now;
+      // Loaded and counted down, it holds on 0 until the visitor has chosen sound or silence, and the keys have gone.
+      if (landed && started && hasSoundChoice() && now - chosenAt >= GLIDE_MS) {
         if (held < 0 && leader.current) {
           held = 0;
           playCountdownOut(el, leader.current);

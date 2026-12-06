@@ -1197,10 +1197,10 @@ html[data-scrub] .timecode .track::after {
   color: var(--color-cream);
   visibility: hidden;
   opacity: 0;
-  /* Leaving after a link: the menu holds, then dissolves, so it is gone as the new page lands (Navbar sets --menu-hold and --menu-out). */
+  /* Leaving after a link: the menu holds, then dissolves, so it is gone as the new page lands (Navbar sets --menu-out). */
   transition:
-    opacity var(--menu-out, 320ms) var(--ease-cinema) var(--menu-hold, 0s),
-    visibility 0s linear calc(var(--menu-out, 320ms) + var(--menu-hold, 0s));
+    opacity var(--menu-out, 320ms) var(--ease-cinema),
+    visibility 0s linear var(--menu-out, 320ms);
   &[data-tone="paper"] {
     background: var(--color-paper-veil);
     color: var(--color-ink);
@@ -1212,6 +1212,12 @@ html[data-scrub] .timecode .track::after {
     visibility: visible;
     opacity: 1;
     transition-delay: 0s;
+  }
+  /* Leaving for a skipped page: it stays up, whole, until the new page has landed under it (Navbar lifts this), then dissolves. */
+  &[data-hold] {
+    visibility: visible;
+    opacity: 1;
+    transition: none;
   }
   & ol {
     margin: 0;
@@ -1233,7 +1239,7 @@ html[data-scrub] .timecode .track::after {
       opacity 420ms var(--ease-cinema) calc(80ms + var(--i, 0) * 60ms),
       translate 420ms var(--ease-cinema) calc(80ms + var(--i, 0) * 60ms);
   }
-  /* ...except the one that was pressed (PageSnap sets html[data-to]): it swipes down at once to sit just above the line at the foot (Navbar measures --menu-drop), and the menu dissolves around it (Navbar sets --menu-hold and --menu-out). */
+  /* ...except the one that was pressed (PageSnap sets html[data-to]): it swipes down at once to sit just above the line at the foot (Navbar measures --menu-drop), and the menu dissolves around it (Navbar sets --menu-out). */
   html[data-to="home"] &[data-open="false"] li:has(> a[data-nav="home"]),
   html[data-to="projects"]
     &[data-open="false"]
@@ -1243,7 +1249,7 @@ html[data-scrub] .timecode .track::after {
     opacity: 1;
     translate: 0 var(--menu-drop, 0px);
     transition:
-      opacity 0s linear calc(var(--menu-out, 320ms) + var(--menu-hold, 0s)),
+      opacity 0s linear var(--menu-out, 320ms),
       translate 460ms var(--ease-cinema);
   }
   & li:nth-child(2) {
@@ -3076,6 +3082,13 @@ html[data-scrub] .timecode .track::after {
   padding: var(--about-top, 22vh) var(--page-margin)
     calc(100dvh - var(--about-feet, 86vh));
   pointer-events: none;
+  /* The phone's keyboard is open on the field: the whole column lifts clear of it (AboutAsk measures --keyboard-lift). */
+  translate: 0 calc(var(--keyboard-lift, 0px) * -1);
+  transition: translate 200ms var(--ease-cinema);
+  /* While the keyboard is up the rest of the column is out of reach (AboutAsk fades it). */
+  &[data-typing] :is(.about-headline, .chat-wrap, .ask-picks) {
+    pointer-events: none;
+  }
   /* Phone: he stands on top, the headline and the ask line run under him. */
   @media (max-aspect-ratio: 1/1) {
     padding: calc(var(--about-feet, 40vh) + var(--space-5)) var(--page-margin)
@@ -3717,56 +3730,21 @@ html[data-scrub] .timecode .track::after {
     /* Changa One has one weight: never fake the others. */
     font-synthesis: none;
     & .case-specimen > span:last-child,
-    & .weight-sample,
-    & .scale-sample:is([data-step="body"], [data-step="caption"]) {
+    & .weight-sample {
       font-family: var(--font-system-reading);
-    }
-    /* The store's buttons are square. */
-    & .shape-demo[data-kind="radius"]::before {
-      border-radius: 0;
     }
   }
   [data-project="infn-data-cloud"] & {
     --font-system: var(--font-infn-src), sans-serif;
     /* The brand navy vanishes on the dark page: a lighter blue of the same project. */
     --color-app-system: var(--color-infn-accent);
-    & .shape-demo[data-kind="radius"]::before {
-      border-radius: var(--space-3);
-    }
-    & .shape-demo[data-kind="grid"]::before {
-      background-image: radial-gradient(
-        var(--color-app-system) 1.5px,
-        transparent 2px
-      );
-    }
-    & .shape-demo[data-kind="window"]::before {
-      background: color-mix(in srgb, var(--color-app-system) 65%, transparent);
-    }
   }
   [data-project="external-zone"] & {
     --font-system: var(--font-infn-src), sans-serif;
     --color-app-system: var(--color-exz-blue);
-    /* The outline button. */
-    & .shape-demo[data-kind="radius"]::before {
-      inset: 32% 16%;
-      border: 2px solid var(--color-app-white);
-      border-radius: var(--space-1);
-      background: transparent;
-    }
-    /* Motion, not elevation: no shadow. */
-    & .shape-demo[data-kind="shadow"]::before {
-      box-shadow: none;
-    }
   }
   [data-project="the-roaster"] & {
     --color-app-system: var(--color-roaster-brand);
-    & .shape-demo[data-kind="radius"]::before {
-      border-radius: var(--space-2);
-    }
-    /* The app is flat. */
-    & .shape-demo[data-kind="shadow"]::before {
-      box-shadow: none;
-    }
   }
   overflow: hidden;
   align-content: start;
@@ -3958,21 +3936,17 @@ html[data-scrub] .timecode .track::after {
     background: var(--color-feeling-neon);
     color: var(--color-app-white);
   }
-  /* Black on the dark page needs an edge. */
   &[data-tone="black"] {
     background: var(--color-feeling-black);
     color: var(--color-app-white);
-    box-shadow: inset 0 0 0 1px var(--text-tertiary);
   }
   &[data-tone="roast"] {
     background: var(--color-roaster-brand);
     color: var(--color-app-white);
   }
-  /* Near-black on the dark page needs an edge. */
   &[data-tone="stage"] {
     background: var(--color-roaster-ink);
     color: var(--color-app-white);
-    box-shadow: inset 0 0 0 1px var(--text-tertiary);
   }
   &[data-tone="field"] {
     background: var(--color-roaster-field);
@@ -3983,11 +3957,9 @@ html[data-scrub] .timecode .track::after {
     .swatch-hex {
     opacity: 1;
   }
-  /* Navy on the dark page needs an edge. */
   &[data-tone="infn"] {
     background: var(--color-infn-primary);
     color: var(--color-infn-white);
-    box-shadow: inset 0 0 0 1px var(--text-tertiary);
   }
   &[data-tone="infn-danger"] {
     background: var(--color-infn-danger);
@@ -4206,190 +4178,6 @@ html[data-scrub] .timecode .track::after {
   white-space: nowrap;
   color: transparent;
   -webkit-text-stroke: 1px var(--text-tertiary);
-}
-@utility case-scale {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: var(--space-1);
-}
-@utility scale-row {
-  display: grid;
-  flex: 1;
-  grid-template-columns: 12rem minmax(0, 1fr);
-  align-items: center;
-  gap: var(--gutter);
-  @media (max-width: 767px) {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-1);
-  }
-}
-@utility scale-role {
-  @apply type-label-s uppercase;
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-2);
-  color: var(--text-secondary);
-  & > b {
-    font-weight: 400;
-    font-variant-numeric: tabular-nums;
-    color: var(--text-tertiary);
-  }
-}
-@utility scale-sample {
-  font-family: var(--font-system);
-  color: var(--color-cream);
-  line-height: 1.2;
-  &[data-step="record"] {
-    font-size: min(var(--specimen-52), 11vw);
-    font-weight: 700;
-    letter-spacing: -0.02em;
-  }
-  &[data-step="title"] {
-    font-size: var(--specimen-20);
-    font-weight: 600;
-  }
-  &[data-step="heading"] {
-    font-size: var(--specimen-24);
-  }
-  [data-project="feeling"] & {
-    &[data-step="record"] {
-      font-size: min(var(--specimen-48), 11vw);
-    }
-    &[data-step="title"] {
-      font-size: var(--specimen-36);
-    }
-    &[data-step="body"] {
-      font-size: var(--specimen-14);
-    }
-    &[data-step="caption"] {
-      font-size: var(--specimen-12);
-    }
-  }
-  &[data-step="body"] {
-    font-size: var(--specimen-13);
-    font-weight: 400;
-  }
-  &[data-step="caption"] {
-    font-size: var(--specimen-11);
-    font-weight: 400;
-  }
-  [data-project="infn-data-cloud"] & {
-    &[data-step="record"] {
-      font-size: var(--specimen-36);
-    }
-    &[data-step="title"] {
-      font-size: var(--specimen-24);
-      font-weight: 500;
-    }
-    &[data-step="body"] {
-      font-size: var(--specimen-16);
-    }
-    &[data-step="caption"] {
-      font-size: var(--specimen-14);
-    }
-  }
-  [data-project="external-zone"] & {
-    &[data-step="record"] {
-      font-size: var(--specimen-45);
-    }
-    &[data-step="body"] {
-      font-size: var(--specimen-18);
-    }
-  }
-  [data-project="the-roaster"] & {
-    &[data-step="record"] {
-      font-size: var(--specimen-20);
-      font-weight: 600;
-    }
-    &[data-step="title"] {
-      font-size: var(--specimen-18);
-      font-weight: 700;
-    }
-    &[data-step="body"] {
-      font-size: var(--specimen-16);
-    }
-    &[data-step="caption"] {
-      font-size: var(--specimen-14);
-    }
-  }
-}
-@utility case-shape {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: var(--space-1);
-}
-@utility shape-card {
-  display: grid;
-  flex: 1;
-  grid-template-columns: 12rem minmax(0, 1fr);
-  grid-template-areas:
-    "demo label"
-    "demo value";
-  align-content: center;
-  column-gap: var(--gutter);
-  row-gap: var(--space-1);
-  @media (max-width: 767px) {
-    grid-template-columns: var(--space-9) minmax(0, 1fr);
-  }
-  & > .shape-demo {
-    grid-area: demo;
-  }
-  & > .shape-label {
-    grid-area: label;
-    align-self: end;
-  }
-  & > .shape-value {
-    grid-area: value;
-    align-self: start;
-  }
-}
-@utility shape-demo {
-  position: relative;
-  width: var(--space-8);
-  aspect-ratio: 1;
-  border-radius: var(--space-3);
-  background: color-mix(in srgb, var(--color-cream) 7%, transparent);
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 26%;
-    background: var(--color-app-system);
-  }
-  &[data-kind="radius"]::before {
-    border-radius: var(--space-1) var(--space-3) var(--space-1) var(--space-3);
-  }
-  &[data-kind="grid"]::before {
-    inset: 14%;
-    background-color: transparent;
-    background-image: radial-gradient(
-      color-mix(in srgb, var(--color-cream) 60%, transparent) 1px,
-      transparent 1.5px
-    );
-    background-size: var(--space-2) var(--space-2);
-  }
-  &[data-kind="shadow"]::before {
-    border-radius: var(--space-2);
-    background: var(--color-app-white);
-    box-shadow: 0 var(--space-1) var(--space-4)
-      color-mix(in srgb, var(--color-app-system) 70%, transparent);
-  }
-  &[data-kind="window"]::before {
-    inset: 14% 28%;
-    border-radius: var(--space-1);
-    background: color-mix(in srgb, var(--color-cream) 24%, transparent);
-  }
-}
-@utility shape-label {
-  @apply type-label-s uppercase;
-  color: var(--text-tertiary);
-}
-@utility shape-value {
-  @apply type-body;
-  color: var(--color-cream);
 }
 /* A page-coloured cover over a tile. --cover (1 closed, 0 open) is tweened by the scroll reveal. */
 @utility curtain {

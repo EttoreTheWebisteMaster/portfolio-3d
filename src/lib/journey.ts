@@ -13,6 +13,33 @@ export const CUT_EVENT = "journey:cut";
 /** The timecode scrubber: while `on`, the visitor drags the whole site by hand and the page snapper steps aside. PageSnap fills `start` and `end`. */
 export const scrub = { on: false, start: () => {}, end: () => {} };
 
+/** A text field has the phone's keyboard open: the page stays on its page (the browser's own scroll to the field is undone) and the field's page lifts itself clear of the keyboard. */
+export const typing = { on: false };
+
+/** What the 3D canvas has really drawn: the journey position of its latest frame, and how many frames it has drawn. Written by the canvas's driver. */
+export const drawn = { pos: 0, frames: 0 };
+
+/**
+ * Calls `done` once `ready(journey position)` holds and the canvas has drawn two frames at that position (so the page is on the screen, not just in the DOM),
+ * or after two seconds whatever happens. A phone that stalls on a new scene keeps its cover up through the stall. Returns the cancel.
+ */
+export function whenDrawn(ready: (pos: number) => boolean, done: () => void) {
+  const began = performance.now();
+  let raf = 0;
+  let since = -1;
+  const step = () => {
+    const caughtUp =
+      ready(journey.current) && Math.abs(drawn.pos - journey.current) < 0.005;
+    if (!caughtUp) since = -1;
+    else if (since < 0) since = drawn.frames;
+    else if (drawn.frames - since >= 2) return done();
+    if (performance.now() - began > 2000) return done();
+    raf = requestAnimationFrame(step);
+  };
+  raf = requestAnimationFrame(step);
+  return () => cancelAnimationFrame(raf);
+}
+
 export function setJourney(p: number) {
   if (Math.abs(p - journey.current) > 1e-4)
     heading.dir = p > journey.current ? 1 : -1;
@@ -36,11 +63,17 @@ export const ease = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);
 /** Seconds the Home → Projects hop takes. */
 export const TRANSITION_SECONDS = 3.2;
 
+/** Journey position where About cuts to Contact: the instant everything is black. About's half of that hop lies before it, Contact's after. */
+export const CUT_AT = 2.42;
+/** Seconds each half of the About ↔ Contact hop takes. Contact's is the quicker: the room lights and settles fast. */
+const ABOUT_HALF = 1.34;
+const CONTACT_HALF = 1.1;
+
 /** Seconds each hop between neighbouring pages takes: Home → Projects, Projects → About, About → Contact. */
 const HOP_SECONDS = [
   TRANSITION_SECONDS,
   TRANSITION_SECONDS,
-  TRANSITION_SECONDS,
+  ABOUT_HALF + CONTACT_HALF,
 ] as const;
 
 /** Seconds a change from page `from` to page `to` takes: the hops it crosses, added up. */
@@ -52,16 +85,36 @@ export function travelSeconds(from: number, to: number) {
 }
 
 /**
- * Travel curve of a page change: a short ramp up, a long stretch at one constant speed, a short ramp down.
+ * Travel curve of a page change: a ramp up, a long stretch at one constant speed, a ramp down.
  * No slow start, no rushed finish.
  */
-export function cruise(t: number, ramp = 0.1) {
-  const v = 1 / (1 - ramp);
+export function cruise(t: number, ramp = 0.1, tail = ramp) {
+  const v = 1 / (1 - ramp / 2 - tail / 2);
   if (t <= 0) return 0;
   if (t >= 1) return 1;
   if (t < ramp) return (v * t * t) / (2 * ramp);
-  if (t > 1 - ramp) return 1 - (v * (1 - t) * (1 - t)) / (2 * ramp);
+  if (t > 1 - tail) return 1 - (v * (1 - t) * (1 - t)) / (2 * tail);
   return v * (t - ramp / 2);
+}
+
+/** A hop leaves at once (a click must never meet a standing page) and settles gently. */
+const hop = (t: number) => cruise(t, 0.03, 0.1);
+
+/** The travel curve of a hop between neighbouring pages. About ↔ Contact runs each half at its own constant speed (the change is hidden in the black of the cut); every other hop is one steady cruise. */
+export function hopEase(from: number, to: number) {
+  if (Math.min(from, to) !== 2 || Math.max(from, to) !== 3) return hop;
+  const total = ABOUT_HALF + CONTACT_HALF;
+  // Share of the way covered in the first half of the time, and the share of the time that half takes.
+  const [way, time] =
+    to > from
+      ? [CUT_AT - 2, ABOUT_HALF / total]
+      : [3 - CUT_AT, CONTACT_HALF / total];
+  return (t: number) => {
+    const c = hop(t);
+    return c < time
+      ? (way * c) / time
+      : way + ((1 - way) * (c - time)) / (1 - time);
+  };
 }
 
 /**

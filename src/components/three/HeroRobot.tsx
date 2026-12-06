@@ -7,6 +7,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 
 import { asking, greet } from "@/lib/interview";
 import { getLoading } from "@/lib/loading";
+import { sing } from "@/lib/robSong";
 import { play } from "@/lib/sound";
 import { pointer, target as cursor } from "@/lib/pointer";
 import {
@@ -167,6 +168,8 @@ export default function HeroRobot({
   const oneShot = useRef<THREE.AnimationAction | null>(null);
   const hover = useRef(false);
   const wantDance = useRef(false);
+  /** Where a finger came down, in screen space: a touch has no hover, so the tap itself is hit-tested. */
+  const tap = useRef<{ x: number; y: number } | null>(null);
   const cta = useRef(false);
   const mood = useRef<Mood>([...REST]);
   const bounds = useRef<Bounds | null>(null);
@@ -178,6 +181,32 @@ export default function HeroRobot({
       if (e.target instanceof Element && e.target.closest("a, button")) return;
       wantDance.current = true;
     };
+    // A touch has no hover and not every phone browser sends a pointer click: a short, still press and release is the tap, and it is hit-tested on its own.
+    let press: { x: number; y: number; at: number } | null = null;
+    const down = (e: PointerEvent) => {
+      press =
+        e.pointerType === "mouse"
+          ? null
+          : { x: e.clientX, y: e.clientY, at: e.timeStamp };
+    };
+    const up = (e: PointerEvent) => {
+      const p = press;
+      press = null;
+      if (
+        !p ||
+        e.timeStamp - p.at > 500 ||
+        Math.hypot(e.clientX - p.x, e.clientY - p.y) > 12 ||
+        (e.target instanceof Element && e.target.closest("a, button"))
+      )
+        return;
+      tap.current = {
+        x: (e.clientX / window.innerWidth) * 2 - 1,
+        y: (e.clientY / window.innerHeight) * 2 - 1,
+      };
+      wantDance.current = true;
+    };
+    window.addEventListener("pointerdown", down, { passive: true });
+    window.addEventListener("pointerup", up, { passive: true });
     // The hero's call to action gets his attention too: he wears the same surprise as when the cursor is on him.
     const over = (e: PointerEvent) => {
       cta.current =
@@ -191,6 +220,8 @@ export default function HeroRobot({
     document.addEventListener("pointerleave", out);
     return () => {
       window.removeEventListener("click", click);
+      window.removeEventListener("pointerdown", down);
+      window.removeEventListener("pointerup", up);
       window.removeEventListener("pointerover", over);
       document.removeEventListener("pointerleave", out);
       delete document.documentElement.dataset.robHover;
@@ -227,7 +258,26 @@ export default function HeroRobot({
     } else said.current = HELLO.length;
     if (wantDance.current) {
       wantDance.current = false;
-      if (!oneShot.current && home) playOnce("Dance", 0.5);
+      const at = tap.current;
+      tap.current = null;
+      if (at && turn.current)
+        bounds.current ??= robotBounds(gltf.scene, turn.current);
+      const hit =
+        !at ||
+        (!!turn.current &&
+          !!bounds.current &&
+          // A fingertip is wider than a cursor: the tap gets a roomier box.
+          cursorOnRobot(
+            at.x,
+            at.y,
+            camera,
+            turn.current,
+            bounds.current.clone().expandByScalar(0.3)
+          ));
+      if (!oneShot.current && home && hit) {
+        playOnce("Dance", 0.5);
+        sing();
+      }
     }
     // Cross-fade back to idle while the clip is still playing, so there is never a frame
     // with no pose driving the rig (that gap was the hitch).

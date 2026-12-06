@@ -137,8 +137,6 @@ export const ui = {
       label: "Design system",
       color: "Color",
       typeface: "Typeface",
-      scale: "Scale",
-      shape: "Shape",
       specimen: (typeface: string) => `${typeface} specimen`,
       fullSize: "Open full size in a new tab",
     },

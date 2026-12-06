@@ -3,7 +3,7 @@
 import { caseState } from "@/lib/caseMotion";
 import { gsap, type SplitText, useGSAP } from "@/lib/gsap";
 import { addEntrance, RISE } from "@/lib/fx";
-import { CUT_EVENT, INTRO, journey, seg } from "@/lib/journey";
+import { CUT_EVENT, heading, INTRO, journey, seg } from "@/lib/journey";
 import { CONTACT_AT } from "@/components/three/contactShot";
 import { COPY_GONE } from "@/components/three/walkPose";
 import { onEnter } from "@/lib/loading";
@@ -14,7 +14,9 @@ const SPAN = 0.25;
 /** About: how much of the journey before the page its copy starts to arrive. */
 const ABOUT_ARRIVE = 0.367;
 /** Contact's copy pops in from the black of the cut, and has landed by here. */
-const CONTACT_COPY = [CONTACT_AT - 0.03, 2.75] as const;
+const CONTACT_COPY = [CONTACT_AT - 0.03, 2.65] as const;
+/** Leaving Contact, its copy is the first thing to go: gone within the first quarter of the way. */
+const CONTACT_COPY_OUT = [2.76, 3] as const;
 /** How far into About's arrival (in entrance seconds) the copy waits after the caption: the caption (`data-early`) lands at TC 00:00:49:00 with only him on the set, and the rest follows. */
 const CAPTION_LEAD = 0.5;
 /** Home's copy decodes over the back half of the opening shot. */
@@ -274,10 +276,11 @@ export default function PageMotion() {
           let time =
             pos < i ? seg(pos, [i - arrive, i]) : 1 + seg(pos, [i, i + out]);
           // Contact's copy lives between the cut and its page: backwards it is gone exactly as the black arrives.
-          if (i === 3 && pos < i) time = seg(pos, CONTACT_COPY);
-          // Back from Contact, About's copy pops in from the black of the cut.
+          if (i === 3 && pos < i)
+            time = seg(pos, heading.dir < 0 ? CONTACT_COPY_OUT : CONTACT_COPY);
+          // Back from Contact, About's copy waits until he has pulled back out of the cut, so it never covers him mid-move.
           if (i === 2 && fromContact && pos > i)
-            time = 1 + seg(pos, [COPY_GONE, CONTACT_AT]);
+            time = 1 + seg(pos, [i, COPY_GONE]);
           rig.tl.time(time);
         });
       };

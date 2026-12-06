@@ -2,18 +2,39 @@
 
 import type { MouseEvent } from "react";
 
+import { gsap } from "@/lib/gsap";
 import type { CaseStudyContent } from "@/lib/caseStudies";
 import { ButtonArrow, ButtonLabel } from "@/components/ui/Button";
 import { pad } from "@/lib/pages";
 import { ui } from "@/content/copy";
 
-/** Scrolls to a scene without a history entry, so the X still steps back to Projects. */
+/** Scrolls to a scene without a history entry, so the X still steps back to Projects. The page glides there, longer for a longer way. */
 function jump(e: MouseEvent<HTMLAnchorElement>, id: string) {
   // Found inside this case study: closed ones stay mounted, with the same ids.
   const scene = e.currentTarget.closest(".case")?.querySelector(`#${id}`);
   if (!(scene instanceof HTMLElement)) return;
   e.preventDefault();
-  scene.scrollIntoView();
+  const scroller = scene.closest<HTMLElement>("[data-case-scroll]");
+  if (
+    !scroller ||
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  )
+    scene.scrollIntoView();
+  else {
+    const way = Math.abs(
+      scene.getBoundingClientRect().top - scroller.getBoundingClientRect().top
+    );
+    // The snap points would pull at every frame of the glide: they wait until it lands.
+    scroller.style.scrollSnapType = "none";
+    gsap.to(scroller, {
+      scrollTo: { y: scene, autoKill: true },
+      duration: Math.min(0.6 + way / 2400, 1.6),
+      ease: "power2.inOut",
+      overwrite: true,
+      onComplete: () => scroller.style.removeProperty("scroll-snap-type"),
+      onInterrupt: () => scroller.style.removeProperty("scroll-snap-type"),
+    });
+  }
   // The keyboard carries on from the scene, as a native jump would.
   scene.tabIndex = -1;
   scene.focus({ preventScroll: true });

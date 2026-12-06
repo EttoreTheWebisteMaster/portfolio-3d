@@ -1,12 +1,12 @@
 import * as THREE from "three";
 
-import { journey, seg } from "@/lib/journey";
+import { CUT_AT, journey, seg } from "@/lib/journey";
 import { pointer } from "@/lib/pointer";
 
 /** The Contact set is parked far to the other side from About, so no light reaches it. */
 export const ORIGIN = new THREE.Vector3(-200, 0, 0);
 /** Journey position where About cuts to Contact: the instant everything is black, when the next page's copy comes in. */
-export const CONTACT_AT = 2.42;
+export const CONTACT_AT = CUT_AT;
 
 /** Is the camera on Contact? Read by the rig and the grade. */
 export const onContact = () => journey.current >= CONTACT_AT;
@@ -25,23 +25,23 @@ export const halfView = (depth: number, aspect: number) =>
 export const depthAt = (z: number) => CAMERA.distance - z;
 
 /** 0 → 1 as Contact arrives: the lamp comes up out of the tunnel's black while the camera drifts down and in. */
-const arrival = () => seg(journey.current, [CONTACT_AT, 3]);
+const arrival = () => seg(journey.current, [CONTACT_AT, 2.8]);
 
 /** 1 → 0 as the camera leaves Contact: the robots fade with the lamp, so the next visit starts with an empty floor. */
 export const presence = () =>
   seg(journey.current, [CONTACT_AT + 0.02, CONTACT_AT + 0.22]);
 
-/** Has the camera come to rest on Contact? */
-export const settled = () => arrival() >= 1;
+/** Has the room lit up enough for the first robot to walk in? Mid-arrival, the camera still gliding. */
+export const walking = () => journey.current >= CONTACT_AT + 0.1;
 
 /** The lamp's strength: it comes up out of the black like a big old fixture catching: a few stutters, then it holds. Driven by the journey, so it plays the same backwards. */
 export function lampRise() {
   const pos = journey.current;
   const stutter = Math.sin(pos * 520) > -0.25 ? 1 : 0.2;
-  const hold = seg(pos, [CONTACT_AT + 0.12, CONTACT_AT + 0.28]);
+  const hold = seg(pos, [CONTACT_AT + 0.06, CONTACT_AT + 0.16]);
   // It never starts from nothing: a dim filament is already there at the cut, and the lamp catches at once.
   return (
-    THREE.MathUtils.lerp(0.2, 1, seg(pos, [CONTACT_AT, 2.75])) *
+    THREE.MathUtils.lerp(0.2, 1, seg(pos, [CONTACT_AT, 2.62])) *
     THREE.MathUtils.lerp(stutter, 1, hold)
   );
 }

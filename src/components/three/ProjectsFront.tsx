@@ -185,7 +185,7 @@ export default function ProjectsFront() {
     <div ref={shown} aria-hidden data-on="false" className="projects-front">
       <Canvas
         flat
-        dpr={[1, 1.25]}
+        dpr={[1, 1.5]}
         camera={{ fov: 32, position: [0, 6, 7], near: 0.1, far: 80 }}
         gl={{ antialias: false, alpha: true }}
       >

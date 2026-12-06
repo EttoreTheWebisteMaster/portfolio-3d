@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  useCallback,
   useEffect,
   useId,
   useRef,
@@ -20,6 +21,7 @@ import {
   toggleMuted,
 } from "@/lib/sound";
 import { ui } from "@/content/copy";
+import { POINTS } from "./soundWave";
 
 const t = ui.sound;
 
@@ -29,17 +31,6 @@ const DRAG_RANGE = 40;
 const KEY_STEP = 0.05;
 /** How fast the drawn wave follows the volume: the share of the gap it closes each frame. */
 const FOLLOW = 0.28;
-
-// A pure sine, 1.5 cycles across the 34-unit box: it starts and ends on the
-// midline and mirrors around the centre. Drawn one period beyond each edge so
-// the CSS translate by one period (68/3) loops seamlessly.
-const PERIOD = 68 / 3;
-const MID = 14;
-const POINTS = Array.from({ length: 160 }, (_, i) => {
-  const x = -PERIOD + i * 0.5;
-  const y = MID - 8 * Math.sin((2 * Math.PI * x) / PERIOD);
-  return `${x.toFixed(2)},${y.toFixed(2)}`;
-}).join(" ");
 
 /**
  * The volume, as a waveform and a word. The wave is a handle: grab it and drag up or down (the wave grows and shrinks with every percent, and the word
@@ -104,9 +95,18 @@ export default function SoundToggle() {
     setHeld(from);
     document.documentElement.toggleAttribute("data-volume", true);
   };
+  const up = useCallback(() => {
+    if (!drag.current) return;
+    drag.current = null;
+    document.documentElement.toggleAttribute("data-volume", false);
+    setHeld(null);
+    saveVolume();
+  }, []);
   const move = (e: PointerEvent<HTMLDivElement>) => {
     const d = drag.current;
     if (!d) return;
+    // The release was never seen: nothing is pressed any more.
+    if (e.buttons === 0 && e.pointerType === "mouse") return up();
     const next = Math.min(
       Math.max(d.from + (d.y - e.clientY) / DRAG_RANGE, 0),
       1
@@ -114,13 +114,27 @@ export default function SoundToggle() {
     setHeld(next);
     setVolume(next, false);
   };
-  const up = () => {
-    if (!drag.current) return;
-    drag.current = null;
-    document.documentElement.toggleAttribute("data-volume", false);
-    setHeld(null);
-    saveVolume();
-  };
+  // However a drag is lost (the pointer leaves the page, a button released outside the window, a menu or tab switch, a touch taken over), it ends there: coming back changes nothing.
+  const dragging = held !== null;
+  useEffect(() => {
+    if (!dragging) return;
+    const root = document.documentElement;
+    const gone = () => document.visibilityState === "hidden" && up();
+    root.addEventListener("mouseleave", up);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
+    window.addEventListener("contextmenu", up);
+    window.addEventListener("blur", up);
+    document.addEventListener("visibilitychange", gone);
+    return () => {
+      root.removeEventListener("mouseleave", up);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+      window.removeEventListener("contextmenu", up);
+      window.removeEventListener("blur", up);
+      document.removeEventListener("visibilitychange", gone);
+    };
+  }, [dragging, up]);
   const key = (e: KeyboardEvent<HTMLDivElement>) => {
     const dir =
       e.key === "ArrowUp" || e.key === "ArrowRight"
@@ -158,6 +172,7 @@ export default function SoundToggle() {
         onPointerMove={move}
         onPointerUp={up}
         onPointerCancel={up}
+        onLostPointerCapture={up}
         onKeyDown={key}
       >
         <svg viewBox="0 0 34 28" aria-hidden="true">

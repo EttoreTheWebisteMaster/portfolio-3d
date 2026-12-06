@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import MenuOverlay from "@/components/sections/MenuOverlay";
 import Logo from "@/components/ui/Logo";
 import MenuButton from "@/components/ui/MenuButton";
-import { journey } from "@/lib/journey";
+import { journey, whenDrawn } from "@/lib/journey";
 import { PAGES, pad } from "@/lib/pages";
 import { PROJECTS } from "@/lib/projects";
 import SoundToggle from "@/components/ui/SoundToggle";
@@ -23,32 +23,39 @@ const links = [
   { href: "/contact", label: ui.nav.labels.contact },
 ];
 
-/** A skipped page is a cut under the veil, about this long. */
-const CUT_SECONDS = 1.3;
+/** Seconds the menu takes to dissolve once the new page is on the screen (or its move has started). */
+const DISSOLVE_SECONDS = 0.4;
 
-/** Skipping pages, the menu leaves in step with the cut: it holds, then dissolves slowly so the new page is what is left when the cut ends. */
+/** The menu leaves only once the page it leads to is really on the screen: it is held up until the 3D canvas has drawn it (a skipped page: landed; a neighbour: under way), then dissolves. A phone that stalls on the new scene never shows the old page. */
 function setLeaving(link: HTMLAnchorElement) {
   const menu = document.getElementById("menu");
   const to = PAGES.findIndex(page => page.path === new URL(link.href).pathname);
   if (!menu || to < 0) return;
   const from = Math.round(journey.current);
-  // A neighbouring page shows its whole transition, the menu just fades; only a skipped page is hidden under the menu.
-  if (Math.abs(to - from) <= 1) return;
-  const move = CUT_SECONDS;
-  // The row ends just above the line at the foot of the menu.
-  // Whatever link was pressed (the logo, the bottom bar...), the row of the page it leads to is the one that stays.
-  const row = menu
-    .querySelector(`a[data-nav="${PAGES[to].label.toLowerCase()}"]`)
-    ?.closest("li")
-    ?.getBoundingClientRect();
-  const foot = menu.querySelector(".menu-meta")?.getBoundingClientRect();
-  if (row && foot)
-    menu.style.setProperty(
-      "--menu-drop",
-      `${Math.max(0, foot.top - row.bottom - 16)}px`
-    );
-  menu.style.setProperty("--menu-hold", `${(move * 0.4).toFixed(2)}s`);
-  menu.style.setProperty("--menu-out", `${(move * 0.6).toFixed(2)}s`);
+  if (to === from) return;
+  const skipped = Math.abs(to - from) > 1;
+  if (skipped) {
+    // The row ends just above the line at the foot of the menu.
+    // Whatever link was pressed (the logo, the bottom bar...), the row of the page it leads to is the one that stays.
+    const row = menu
+      .querySelector(`a[data-nav="${PAGES[to].label.toLowerCase()}"]`)
+      ?.closest("li")
+      ?.getBoundingClientRect();
+    const foot = menu.querySelector(".menu-meta")?.getBoundingClientRect();
+    if (row && foot)
+      menu.style.setProperty(
+        "--menu-drop",
+        `${Math.max(0, foot.top - row.bottom - 16)}px`
+      );
+  }
+  menu.style.setProperty("--menu-out", `${DISSOLVE_SECONDS}s`);
+  menu.dataset.hold = "";
+  const release = () => menu.removeAttribute("data-hold");
+  // A skipped page is cut to under the veil, so it is ready when the canvas shows it; a neighbour travels, so it is ready once the canvas shows the move begun.
+  whenDrawn(
+    pos => (skipped ? Math.round(pos) === to : Math.abs(pos - from) > 0.06),
+    release
+  );
 }
 
 const menuLinks = [{ href: "/", label: ui.nav.labels.home }, ...links];
@@ -144,7 +151,6 @@ export default function Navbar() {
                 onToggle={() => {
                   // A fresh open or close runs at the menu's own pace.
                   const menu = document.getElementById("menu");
-                  menu?.style.removeProperty("--menu-hold");
                   menu?.style.removeProperty("--menu-out");
                   menu?.style.removeProperty("--menu-drop");
                   // The menu keeps the theme it opened in until it is gone, whatever the page behind turns into.

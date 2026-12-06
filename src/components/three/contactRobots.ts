@@ -8,7 +8,7 @@ import {
   onContact,
   ORIGIN,
   presence,
-  settled,
+  walking,
 } from "./contactShot";
 import { uncull, warm } from "./Warmup";
 
@@ -29,10 +29,10 @@ const NEAR = [-2.5, 1] as const;
 const FAR = [-7, -4.5] as const;
 const DEEP = -11;
 const CLOSE = 6;
-/** How far past the frame's side edges a robot starts and ends; the seconds between two robots (three a second); and the wait after the camera comes to rest before the first one. */
+/** How far past the frame's side edges a robot starts and ends; the seconds between two robots (three a second); and the wait after the room starts to light before the first one. */
 const OFFSCREEN = 0.7;
 const GAP = 1 / 3;
-const START = 1;
+const START = 0.15;
 
 /** The room's robots: three a second, each walking a straight line from one edge of the frame to the opposite one, gone when it leaves the screen. */
 export default class Crowd {
@@ -89,8 +89,8 @@ export default class Crowd {
 
   step(dt: number, width: number, height: number, reduced: boolean) {
     this.view = { width, height };
-    // Reduced motion: an empty floor, nothing crossing it. Otherwise the first robot walks in a second after the camera settles.
-    if (settled()) this.next -= Math.min(dt, 0.05);
+    // Reduced motion: an empty floor, nothing crossing it. Otherwise the first robot walks in while the camera is still arriving.
+    if (walking()) this.next -= Math.min(dt, 0.05);
     else this.next = START;
     const free = this.bots.find(bot => !bot.active);
     if (!reduced && free && this.next <= 0) {

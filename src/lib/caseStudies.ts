@@ -30,7 +30,7 @@ type SystemPlates = {
   plates: readonly { src: string; alt: string }[];
 };
 
-/** The design system set in type: colour, typeface, scale and shape. */
+/** The design system set in type: colour, typeface. */
 type SystemSpread = {
   plates?: undefined;
   /** Palette, in the order they are shown. `tone` picks the colour in the stylesheet; `hex` is the same colour, written out. */
@@ -45,15 +45,6 @@ type SystemSpread = {
   weightSample: string;
   /** Every character of the face, set as one drifting line. */
   glyphs: string;
-  /** The type scale: `step` picks the size and weight in the stylesheet. */
-  scale: readonly {
-    step: string;
-    role: string;
-    size: string;
-    sample: string;
-  }[];
-  /** The shape language, each drawn in the stylesheet by `kind`. */
-  shape: readonly { kind: string; label: string; value: string }[];
 };
 
 /** A scene's heading is the name of its button in the hero. */
@@ -138,31 +129,6 @@ const pausa: CaseStudyContent & SystemSpread = {
   weightSample: "Rest makes you better",
   glyphs:
     "ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 &?!@#%→",
-  scale: [
-    { step: "record", role: "Display", size: "52", sample: "New record" },
-    { step: "title", role: "Title", size: "20", sample: "Well done" },
-    { step: "body", role: "Body", size: "13", sample: "Activity description" },
-    {
-      step: "caption",
-      role: "Caption",
-      size: "11",
-      sample: "Next pause in 18\u00a0min",
-    },
-  ],
-  shape: [
-    {
-      kind: "radius",
-      label: "Radius",
-      value: "7–12\u00a0px",
-    },
-    { kind: "grid", label: "Spacing", value: "4\u00a0px base" },
-    {
-      kind: "shadow",
-      label: "Elevation",
-      value: "Soft blue glow",
-    },
-    { kind: "window", label: "Window", value: "320 × 450" },
-  ],
 };
 
 const feeling: CaseStudyContent = {
@@ -262,19 +228,6 @@ const feeling: CaseStudyContent = {
   weights: pausa.weights,
   weightSample: "Wear how you feel",
   glyphs: pausa.glyphs.replace("→", "€"),
-  scale: [
-    { step: "record", role: "Display", size: "48", sample: "NEON TEE" },
-    { step: "title", role: "Title", size: "36", sample: "My Orders" },
-    { step: "heading", role: "Heading", size: "24", sample: "Neon collection" },
-    { step: "body", role: "Body", size: "14", sample: "Product description" },
-    { step: "caption", role: "Caption", size: "12", sample: "Contact support" },
-  ],
-  shape: [
-    { kind: "radius", label: "Radius", value: "Square buttons" },
-    { kind: "grid", label: "Spacing", value: "4\u00a0px base" },
-    { kind: "shadow", label: "Elevation", value: "Soft shadow" },
-    { kind: "window", label: "Container", value: "1400\u00a0px max" },
-  ],
 };
 
 const theRoaster: CaseStudyContent = {
@@ -348,23 +301,6 @@ const theRoaster: CaseStudyContent = {
   ],
   weightSample: "Try to roast me",
   glyphs: pausa.glyphs,
-  scale: [
-    {
-      step: "record",
-      role: "Reply",
-      size: "20",
-      sample: "So, what brings you here?",
-    },
-    { step: "title", role: "Button", size: "18", sample: "Reload page" },
-    { step: "body", role: "Input", size: "16", sample: "Roast me…" },
-    { step: "caption", role: "Label", size: "14", sample: "Crowd" },
-  ],
-  shape: [
-    { kind: "radius", label: "Radius", value: "8 px bubbles, pill input" },
-    { kind: "grid", label: "Spacing", value: "4 px base" },
-    { kind: "shadow", label: "Elevation", value: "Flat, no shadows" },
-    { kind: "window", label: "Column", value: "700 px max" },
-  ],
 };
 
 const mrFruitman: CaseStudyContent = {
@@ -504,23 +440,6 @@ const infnDataCloud: CaseStudyContent = {
   ],
   weightSample: "Launch a cluster",
   glyphs: pausa.glyphs,
-  scale: [
-    { step: "record", role: "Display", size: "36", sample: "Dashboard" },
-    { step: "title", role: "Title", size: "24", sample: "Virtual machine" },
-    { step: "body", role: "Body", size: "16", sample: "Launch a compute node" },
-    {
-      step: "caption",
-      role: "Caption",
-      size: "14",
-      sample: "Creation completed",
-    },
-  ],
-  shape: [
-    { kind: "radius", label: "Radius", value: "Rounded, up to 25\u00a0px" },
-    { kind: "grid", label: "Spacing", value: "4\u00a0px base" },
-    { kind: "shadow", label: "Elevation", value: "Soft card shadow" },
-    { kind: "window", label: "Sidebar", value: "350\u00a0px" },
-  ],
 };
 
 const externalZone: CaseStudyContent = {
@@ -585,11 +504,11 @@ const externalZone: CaseStudyContent = {
     },
   ],
   swatches: [
-    { name: "Ink", tone: "black", hex: "#000000" },
-    { name: "White", tone: "white", hex: "#FFFFFF" },
-    { name: "Blue", tone: "exz-blue", hex: "#3876E8" },
-    { name: "Violet", tone: "exz-violet", hex: "#600BDF" },
-    { name: "Cyan", tone: "exz-cyan", hex: "#43A5E8" },
+    { name: "Primary", tone: "exz-blue", hex: "#3876E8" },
+    { name: "Secondary", tone: "exz-violet", hex: "#600BDF" },
+    { name: "Tertiary", tone: "exz-cyan", hex: "#43A5E8" },
+    { name: "Background", tone: "black", hex: "#000000" },
+    { name: "Text", tone: "white", hex: "#FFFFFF" },
   ],
   typeface: "Roboto",
   typeNote: "One family in two weights.",
@@ -599,16 +518,6 @@ const externalZone: CaseStudyContent = {
   ],
   weightSample: "External Zone",
   glyphs: pausa.glyphs,
-  scale: [
-    { step: "record", role: "Title", size: "45", sample: "Chi siamo" },
-    { step: "body", role: "Body", size: "18", sample: "Cosa facciamo" },
-  ],
-  shape: [
-    { kind: "radius", label: "Button", value: "Outline, fills on hover" },
-    { kind: "grid", label: "Stagger", value: "5\u00a0ms per letter" },
-    { kind: "shadow", label: "Easing", value: "easeOutExpo" },
-    { kind: "window", label: "Text reveal", value: "Rises in 1000\u00a0ms" },
-  ],
 };
 
 const bySlug: Readonly<Record<string, CaseStudyContent>> = {
@@ -640,7 +549,7 @@ function template(project: Project): CaseStudyContent {
       {
         id: "system",
         title: "Design system",
-        line: "Color, type, and shape.",
+        line: "Color and type.",
       },
       {
         id: "result",
@@ -663,16 +572,14 @@ function template(project: Project): CaseStudyContent {
       { name: "Secondary", tone: "water", hex: "#5F9DC8" },
       { name: "Accent", tone: "breathe", hex: "#E8A43C" },
       { name: "Surface", tone: "tidy", hex: "#F6F0E3" },
-      { name: "Paper", tone: "paper", hex: "#EFE6D3" },
-      { name: "Ink", tone: "eyes", hex: "#1F1B19" },
+      { name: "Background", tone: "paper", hex: "#EFE6D3" },
+      { name: "Text", tone: "eyes", hex: "#1F1B19" },
     ],
     typeface: TBA,
     typeNote: "The typeface and why it was chosen.",
     weights: pausa.weights,
     weightSample: project.title,
     glyphs: pausa.glyphs,
-    scale: pausa.scale,
-    shape: pausa.shape,
   };
 }
 

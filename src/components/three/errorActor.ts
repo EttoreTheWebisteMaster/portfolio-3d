@@ -16,7 +16,7 @@ import {
   walkOut,
   walkTime,
 } from "./errorShot";
-import { perform, PERFORMANCE } from "./errorLook";
+import { facing, LEAVE, perform, STILL } from "./errorLook";
 import { FLOOR_Y } from "./HeroLight";
 import { setBrows } from "./robotLook";
 
@@ -131,37 +131,31 @@ export class ErrorActor {
     this.mixer.update(0);
     this.hold.keep();
     if (this.scene !== "lost") return;
-    const beat = perform(this.bones, this.body, 0);
+    const beat = perform(this.bones, this.body, STILL, 0);
     setBrows(this.faces, beat.surprise, beat.worry);
   }
 
   private lost(dt: number) {
     const { idle, walk } = this.clips;
-    const cycle = walk?.getClip().duration ?? 1;
-    // A brisk walk: the clip a little quicker, the feet still planted (the legs follow the ground covered).
-    const speed = (BRISK * this.stride) / cycle;
     // He leaves the way a man would: back across the room and out past the right edge of the frame.
     if (!this.from) this.from = rightEdge(DEPTH) + OUTSIDE;
     const sx = this.from;
     const d = Math.hypot(sx, DEPTH);
     const u = this.t;
-    // He turns to leave as the shrug settles, not after it.
-    const out = u - PERFORMANCE + 0.5;
+    const cycle = walk?.getClip().duration ?? 1;
+    // A natural walk: the clip a little quicker, the feet planted (the legs follow the ground covered).
+    const speed = (BRISK * this.stride) / cycle;
+    const out = u - LEAVE;
+    // Gone: the room stays empty.
     if (out > walkTime(d, speed) + STEP_OFF) {
-      // Gone: the room stays empty.
       this.root.visible = false;
       return;
     }
-    // On his mark from the first frame, facing us; leaving, he turns as he steps off.
-    const leaving = out >= 0;
-    const { x, pace } = leaving
-      ? walkOut(out - STEP_OFF, d, speed)
-      : { x: 0, pace: 0 };
-    const settle = 1 - THREE.MathUtils.smoothstep(out, 0, 0.6);
-    const heading =
-      Math.atan2(sx, DEPTH) * THREE.MathUtils.smoothstep(out, 0, 1.2);
+    const { x, pace } =
+      out >= STEP_OFF ? walkOut(out - STEP_OFF, d, speed) : { x: 0, pace: 0 };
+    const heading = Math.atan2(sx, DEPTH);
     this.root.position.set((sx * x) / d, FLOOR_Y, (DEPTH * x) / d);
-    this.root.rotation.y = heading;
+    this.root.rotation.y = facing(u, heading);
     // The legs follow the ground covered, never the clock: each foot stays planted for its step.
     if (walk) {
       walk.setEffectiveWeight(pace);
@@ -171,8 +165,8 @@ export class ErrorActor {
     this.hold.undo();
     this.mixer.update(dt);
     this.hold.keep();
-    const beat = perform(this.bones, this.body, u);
-    setBrows(this.faces, beat.surprise * settle, beat.worry * settle);
+    const beat = perform(this.bones, this.body, u, heading);
+    setBrows(this.faces, beat.surprise, beat.worry);
   }
 
   private crash(dt: number) {

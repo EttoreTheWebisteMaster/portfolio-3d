@@ -23,17 +23,25 @@ function stored() {
   }
 }
 
+/** What counts as a gesture differs: iOS opens audio on a touch's end or a click, not on its start. The listeners stay, so a context the system suspended (a call, a locked screen) opens again at the next one. */
+const GESTURES = ["pointerdown", "pointerup", "touchend", "click", "keydown"];
+
 /** Browsers only allow audio after a gesture: opens the context on the first one. */
 export function armSound() {
   if (armed || typeof window === "undefined") return;
   armed = true;
-  window.addEventListener("pointerdown", unlock, { once: true });
-  window.addEventListener("keydown", unlock, { once: true });
+  GESTURES.forEach(type =>
+    window.addEventListener(type, unlock, { passive: true })
+  );
 }
 
 function unlock() {
   ctx ??= new AudioContext();
-  void ctx.resume();
+  // A phone's silent switch mutes web audio unless the page says it is playback: this site's sound is meant to be heard.
+  const session = (navigator as Navigator & { audioSession?: { type: string } })
+    .audioSession;
+  if (session) session.type = "playback";
+  if (ctx.state !== "running") void ctx.resume();
 }
 
 function isMuted() {
@@ -213,6 +221,29 @@ function synthVoice(peak: number) {
 let droid: AudioBuffer | null = null;
 let fetching = false;
 
+/** A scrap of the droid clip at `rate` times its own speed, ring-modulated (the clip multiplied by a low sine, the classic robot-voice trick) so it turns metallic. Nothing until the clip has loaded. */
+export function droidBurst(t: number, seconds: number, rate: number) {
+  if (!ctx || !droid) return;
+  const ring = ctx.createGain();
+  ring.gain.value = 0;
+  const carrier = ctx.createOscillator();
+  carrier.frequency.value = 50 + Math.random() * 30;
+  carrier.connect(ring.gain);
+  const src = ctx.createBufferSource();
+  src.buffer = droid;
+  src.playbackRate.value = rate;
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(0.0001, t);
+  gain.gain.exponentialRampToValueAtTime(0.53, t + 0.008);
+  gain.gain.setValueAtTime(0.53, t + seconds - 0.015);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + seconds);
+  src.connect(ring).connect(gain).connect(output(ctx));
+  src.start(t, Math.random() * Math.max(droid.duration - 0.3, 0));
+  src.stop(t + seconds + 0.02);
+  carrier.start(t);
+  carrier.stop(t + seconds + 0.02);
+}
+
 /**
  * His voice, about 60% robot and 40% the droid clip (Burtt mixed his R2-D2 50/50 synth and voice): the synthesized chirps on top, under
  * them a random scrap of the clip per word at a random pitch, ring-modulated so it turns metallic. Synth only until the clip has loaded, or if it cannot.
@@ -232,27 +263,11 @@ function voice() {
     return;
   }
   synthVoice(0.26);
-  const t = ctx.currentTime;
-  const seconds = 0.07 + Math.random() * 0.1;
-  // Ring modulation (the clip multiplied by a low sine): the classic robot-voice trick.
-  const ring = ctx.createGain();
-  ring.gain.value = 0;
-  const carrier = ctx.createOscillator();
-  carrier.frequency.value = 50 + Math.random() * 30;
-  carrier.connect(ring.gain);
-  const src = ctx.createBufferSource();
-  src.buffer = droid;
-  src.playbackRate.value = 0.8 + Math.random() * 0.35;
-  const gain = ctx.createGain();
-  gain.gain.setValueAtTime(0.0001, t);
-  gain.gain.exponentialRampToValueAtTime(0.53, t + 0.008);
-  gain.gain.setValueAtTime(0.53, t + seconds - 0.015);
-  gain.gain.exponentialRampToValueAtTime(0.0001, t + seconds);
-  src.connect(ring).connect(gain).connect(output(ctx));
-  src.start(t, Math.random() * Math.max(droid.duration - 0.3, 0));
-  src.stop(t + seconds + 0.02);
-  carrier.start(t);
-  carrier.stop(t + seconds + 0.02);
+  droidBurst(
+    ctx.currentTime,
+    0.07 + Math.random() * 0.1,
+    0.8 + Math.random() * 0.35
+  );
 }
 
 export function play(kind: Kind) {

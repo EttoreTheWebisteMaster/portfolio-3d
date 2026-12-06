@@ -5,7 +5,7 @@ import { ui } from "@/content/copy";
 
 const t = ui.caseStudy.system;
 
-/** Scene three: the design system in one spread. Colour deals out like cards, the typeface is set at every weight and size, the shape language closes it. */
+/** Scene three: the design system in one spread. Colour deals out like cards, the typeface is set at every weight and size. */
 export default function CaseSystem({
   content,
 }: Readonly<{ content: CaseStudyContent }>) {
@@ -40,7 +40,7 @@ export default function CaseSystem({
         </ul>
       </section>
     );
-  const { typeface, weights, glyphs, scale, shape } = content;
+  const { typeface, weights, glyphs } = content;
   return (
     <section
       id="system"
@@ -104,45 +104,6 @@ export default function CaseSystem({
       <p data-drift="36" className="system-glyphs" aria-hidden="true">
         {glyphs}
       </p>
-
-      <div className="system-pair">
-        <div className="system-block">
-          <p data-reveal="up" className="system-label">
-            <span>03</span> {t.scale}
-          </p>
-          <ul data-reveal="rows" className="case-scale">
-            {scale.map(({ step, role, size, sample }) => (
-              <li key={step} className="scale-row">
-                <span className="scale-role">
-                  {role} <b>{size}</b>
-                </span>
-                <span className="scale-sample" data-step={step}>
-                  {sample}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="system-block">
-          <p data-reveal="up" className="system-label">
-            <span>04</span> {t.shape}
-          </p>
-          <ul data-reveal="rows" className="case-shape">
-            {shape.map(({ kind, label, value }) => (
-              <li key={kind} className="shape-card">
-                <span
-                  className="shape-demo"
-                  data-kind={kind}
-                  aria-hidden="true"
-                />
-                <span className="shape-label">{label}</span>
-                <span className="shape-value">{value}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
     </section>
   );
 }

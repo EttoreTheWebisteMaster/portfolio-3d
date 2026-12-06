@@ -10,7 +10,9 @@ import {
 } from "react";
 
 import Button from "@/components/ui/Button";
+import { gsap } from "@/lib/gsap";
 import { askedToday, askRob, CAP } from "@/lib/askRob";
+import { typing } from "@/lib/journey";
 import { asking, GREETING, markAsked, match, onGreet } from "@/lib/interview";
 import { type Line, turnsOf } from "@/lib/chatTurns";
 import { play } from "@/lib/sound";
@@ -46,6 +48,74 @@ export default function AboutAsk() {
   /** The visitor scrolled up while an answer types: the chat stops following it until they are back at its end. */
   const held = useRef(false);
   const lastTop = useRef(0);
+  const [typingNow, setTypingNow] = useState(false);
+
+  // The phone's keyboard covers the field: while it is up the column lifts by exactly what hides it, and the headline, chat and suggestions fade away so only the field stands over him. Both follow the keyboard itself, not the focus (a keyboard put away with the back gesture leaves the field focused).
+  useEffect(() => {
+    const vv = window.visualViewport;
+    const layout = input.current?.closest<HTMLElement>(".about-layout");
+    if (
+      !typingNow ||
+      !vv ||
+      !layout ||
+      !matchMedia("(pointer: coarse)").matches
+    )
+      return;
+    const rest = layout.querySelectorAll(
+      ".about-headline, .chat-wrap, .ask-picks"
+    );
+    // The height the visual viewport has with no keyboard: the keyboard is whatever takes a good part of it away.
+    let base = vv.height;
+    let up = false;
+    const sync = () => {
+      base = Math.max(base, vv.height);
+      const open = vv.height < base - 100;
+      if (open === up) return;
+      up = open;
+      typing.on = up;
+      layout.toggleAttribute("data-typing", up);
+      gsap.to(rest, {
+        opacity: up ? 0 : 1,
+        duration: up ? 0.22 : 0.32,
+        clearProps: up ? "" : "opacity",
+      });
+    };
+    const lift = () => {
+      const form = input.current?.closest("form");
+      if (!up || !form) return layout.style.removeProperty("--keyboard-lift");
+      // Where the field sits with no lift at all, even half way through the column's own glide.
+      const applied =
+        parseFloat(getComputedStyle(layout).translate.split(" ")[1]) || 0;
+      const hidden =
+        form.getBoundingClientRect().bottom -
+        applied -
+        (vv.offsetTop + vv.height) +
+        12;
+      layout.style.setProperty("--keyboard-lift", `${Math.max(0, hidden)}px`);
+    };
+    const change = () => {
+      sync();
+      lift();
+    };
+    // A tap anywhere else puts the keyboard away (iOS leaves the field focused otherwise).
+    const away = (e: PointerEvent) => {
+      if (!(e.target instanceof Element && e.target.closest(".ask-line")))
+        input.current?.blur();
+    };
+    vv.addEventListener("resize", change);
+    vv.addEventListener("scroll", change);
+    window.addEventListener("pointerdown", away, { passive: true });
+    return () => {
+      vv.removeEventListener("resize", change);
+      vv.removeEventListener("scroll", change);
+      window.removeEventListener("pointerdown", away);
+      typing.on = false;
+      layout.removeAttribute("data-typing");
+      layout.style.removeProperty("--keyboard-lift");
+      gsap.killTweensOf(rest);
+      gsap.to(rest, { opacity: 1, duration: 0.32, clearProps: "opacity" });
+    };
+  }, [typingNow]);
 
   // He says hello as he rises into the cut.
   useEffect(() => onGreet(() => setReply(GREETING)), []);
@@ -181,6 +251,8 @@ export default function AboutAsk() {
       ? [...log, { from: "rob" as const, text: reply }]
       : log;
     setValue("");
+    // Phone: the keyboard goes with the question, and the page comes back down.
+    if (matchMedia("(pointer: coarse)").matches) input.current?.blur();
     post(text, match(text)?.id);
     setThinking(true);
     ask.current = new AbortController();
@@ -236,6 +308,8 @@ export default function AboutAsk() {
             suppressHydrationWarning
             value={value}
             onChange={e => setValue(e.target.value)}
+            onFocus={() => setTypingNow(true)}
+            onBlur={() => setTypingNow(false)}
             placeholder={ui.about.placeholder}
             aria-label={ui.about.field}
             autoComplete="off"

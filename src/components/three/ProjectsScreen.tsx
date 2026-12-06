@@ -42,6 +42,10 @@ function trailer() {
   video.loop = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const tex = new THREE.VideoTexture(video);
   tex.colorSpace = THREE.SRGBColorSpace;
+  // A 1080p film drawn into a phone-sized screen: without mip levels the shrink skips texels and small type shimmers and breaks up.
+  tex.generateMipmaps = true;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.anisotropy = 4;
   return { video, tex };
 }
 

@@ -8,6 +8,7 @@ import { gsap } from "@/lib/gsap";
 import {
   BEAT,
   CAM_END,
+  drawn,
   ease,
   HEAD,
   INTRO,
@@ -68,13 +69,15 @@ function Driver({ smooth }: Readonly<{ smooth: Progress }>) {
     syncRig(smooth);
     publish(journey.current);
     publishAbout(size.width, size.height);
+    drawn.pos = journey.current;
+    drawn.frames++;
   }, -1);
   return null;
 }
 
 const DPR_MAX = 1.5;
-/** Phones fill a retina screen with the whole effects chain: past this the GPU drops to 30 fps mid-move. */
-const DPR_LOW = 1.25;
+/** Phones start here and AdaptiveDpr steps down towards 1 the moment frames run long, so the sharpness is whatever the GPU can carry. */
+const DPR_LOW = 1.5;
 
 /** Drops the pixel ratio when frames run long and gives it back once they have run clean for a good while, so the sharpness always follows what the GPU can carry. */
 function AdaptiveDpr({ max }: Readonly<{ max: number }>) {
