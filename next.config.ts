@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
-// CSP runs report-only first so nothing breaks; tighten once the console is clean.
+// CSP is enforced in production only: the dev server needs eval for hot reload.
+const dev = process.env.NODE_ENV === "development";
+
 const security = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
@@ -13,11 +15,11 @@ const security = [
     value: "max-age=63072000; includeSubDomains",
   },
   {
-    key: "Content-Security-Policy-Report-Only",
+    key: "Content-Security-Policy",
     value:
       "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' blob: data:; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
   },
-];
+].filter(header => !(dev && header.key === "Content-Security-Policy"));
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
