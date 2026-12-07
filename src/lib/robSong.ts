@@ -1,4 +1,4 @@
-import { droidBurst, getVolume, soundOutput } from "@/lib/sound";
+import { droidBurst, getVolume, soundOutput, voice } from "@/lib/sound";
 
 /** Hz of each note and its length in beats: a short, cheerful tune. */
 const TUNE: ReadonlyArray<readonly [number, number]> = [
@@ -58,14 +58,16 @@ function note(
   droidBurst(at, seconds, hz / CLIP_HZ);
 }
 
-/** He sings a few bars as he dances, in his own voice. Silent when the sound is off. */
+/** He sings a few bars as he dances, in his own voice, with one of his About words on every other note and each held one. Silent when the sound is off. */
 export function sing() {
   const sound = soundOutput();
   if (!sound || sound.ctx.state !== "running" || getVolume() === 0) return;
   let at = sound.ctx.currentTime + 0.05;
-  for (const [hz, beats] of TUNE) {
+  TUNE.forEach(([hz, beats], i) => {
     const seconds = beats * BEAT;
     note(sound.ctx, sound.out, hz, at, seconds * 0.92);
+    // An octave above the note, where his talking voice lives; it also starts loading the droid clip.
+    if (beats > 1 || i % 2 === 0) voice(at, hz * REGISTER * 2);
     at += seconds;
-  }
+  });
 }
