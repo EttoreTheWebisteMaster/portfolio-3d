@@ -42,6 +42,8 @@ function unlock() {
     .audioSession;
   if (session) session.type = "playback";
   if (ctx.state !== "running") void ctx.resume();
+  // His voice is ready before he first speaks (21 KB).
+  loadDroid();
 }
 
 function isMuted() {
@@ -274,6 +276,15 @@ export function voice(t?: number, hz?: number) {
     at,
     0.07 + Math.random() * 0.1,
     hz ? hz / CLIP_HZ : 0.8 + Math.random() * 0.35
+  );
+}
+
+/** A shrugging "welp" in his voice, spread over `seconds`: a few gibberish words that rise, then sag. Nothing while muted. */
+export function welp(seconds: number) {
+  if (!ctx || ctx.state !== "running" || isMuted()) return;
+  const notes = [1250, 1650, 1400, 1000, 780];
+  notes.forEach((hz, i) =>
+    voice(ctx!.currentTime + (i * seconds) / notes.length, hz)
   );
 }
 

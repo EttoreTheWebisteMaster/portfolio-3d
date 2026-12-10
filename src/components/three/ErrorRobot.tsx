@@ -5,6 +5,7 @@ import { useEffect, useMemo } from "react";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 
 import { MODEL_URL } from "@/lib/assets";
+import { armSound } from "@/lib/sound";
 
 import { compileScene } from "./compileScene";
 import { ErrorActor, type Scene } from "./errorActor";
@@ -37,6 +38,8 @@ export default function ErrorRobot({
     };
   }, [gl, set, camera, actor]);
   useEffect(() => () => actor.dispose(), [actor]);
+  // The 404 sits outside the loader that normally opens sound: the visitor's first gesture does it here.
+  useEffect(armSound, []);
   useFrame((_, dt) => actor.step(dt));
 
   return (

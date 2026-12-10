@@ -1,6 +1,8 @@
 import * as THREE from "three";
 import type { GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
 
+import { welp } from "@/lib/sound";
+
 import { GRAVITY } from "./crowdHands";
 import { Sparks } from "./errorFx";
 import {
@@ -16,7 +18,7 @@ import {
   walkOut,
   walkTime,
 } from "./errorShot";
-import { facing, LEAVE, perform, STILL } from "./errorLook";
+import { facing, LEAVE, perform, SHRUG, SHRUG_AT, STILL } from "./errorLook";
 import { FLOOR_Y } from "./HeroLight";
 import { setBrows } from "./robotLook";
 
@@ -53,6 +55,7 @@ export class ErrorActor {
   private sparking: THREE.Object3D[];
   private clips: Record<string, THREE.AnimationAction | null>;
   private t = 0;
+  private welped = false;
   /** Set once his shaders are built and the lights come up: his clock waits for it, so nothing plays in the dark. */
   ready = false;
   private landed = -1;
@@ -142,6 +145,10 @@ export class ErrorActor {
     const sx = this.from;
     const d = Math.hypot(sx, DEPTH);
     const u = this.t;
+    if (!this.welped && u >= SHRUG_AT) {
+      this.welped = true;
+      welp(SHRUG);
+    }
     const cycle = walk?.getClip().duration ?? 1;
     // A natural walk: the clip a little quicker, the feet planted (the legs follow the ground covered).
     const speed = (BRISK * this.stride) / cycle;

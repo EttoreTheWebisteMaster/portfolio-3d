@@ -42,6 +42,10 @@ const LIFT = 0.77;
 /** When they let go, and how long they take to fall. */
 const DROP = 4.95;
 const FALL = 0.68;
+/** The arms' whole rise and fall, in seconds: his "welp" lasts exactly this long. */
+export const SHRUG = DROP + FALL - RAISE;
+/** When the "welp" starts: as the arms start to open. */
+export const SHRUG_AT = RAISE;
 /** Overshoot of the lift. */
 const OVER = 1.2;
 
